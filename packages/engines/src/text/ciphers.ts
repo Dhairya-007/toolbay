@@ -167,3 +167,71 @@ export async function hmac(
   const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
   return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
+
+/* ----------------------------------------------- invisible characters */
+
+/**
+ * Characters that are invisible but carry data.
+ *
+ * Zero-width characters are the standard way to fingerprint a document: give
+ * each recipient a different invisible pattern and a leak identifies itself.
+ * They also arrive accidentally from word processors and break string
+ * comparisons in ways that are very hard to see.
+ */
+const INVISIBLE: Array<{ code: number; name: string }> = [
+  { code: 0x200b, name: "Zero-width space" },
+  { code: 0x200c, name: "Zero-width non-joiner" },
+  { code: 0x200d, name: "Zero-width joiner" },
+  { code: 0x200e, name: "Left-to-right mark" },
+  { code: 0x200f, name: "Right-to-left mark" },
+  { code: 0x202a, name: "Left-to-right embedding" },
+  { code: 0x202b, name: "Right-to-left embedding" },
+  { code: 0x202c, name: "Pop directional formatting" },
+  { code: 0x202d, name: "Left-to-right override" },
+  { code: 0x202e, name: "Right-to-left override" },
+  { code: 0x2060, name: "Word joiner" },
+  { code: 0xfeff, name: "Byte-order mark / zero-width no-break space" },
+  { code: 0x00ad, name: "Soft hyphen" },
+  { code: 0x180e, name: "Mongolian vowel separator" },
+  { code: 0x2061, name: "Function application" },
+  { code: 0x2062, name: "Invisible times" },
+  { code: 0x2063, name: "Invisible separator" },
+  { code: 0x2064, name: "Invisible plus" },
+];
+const INVISIBLE_CODES = new Set(INVISIBLE.map((i) => i.code));
+const NAMES = new Map(INVISIBLE.map((i) => [i.code, i.name]));
+
+export interface InvisibleReport {
+  found: Array<{ name: string; code: string; count: number; positions: number[] }>;
+  cleaned: string;
+  total: number;
+}
+
+export function findInvisible(text: string): InvisibleReport {
+  const counts = new Map<number, number[]>();
+  let cleaned = "";
+  let index = 0;
+
+  for (const ch of text) {
+    const code = ch.codePointAt(0)!;
+    if (INVISIBLE_CODES.has(code)) {
+      const list = counts.get(code) ?? [];
+      list.push(index);
+      counts.set(code, list);
+    } else {
+      cleaned += ch;
+    }
+    index++;
+  }
+
+  const found = [...counts.entries()]
+    .map(([code, positions]) => ({
+      name: NAMES.get(code) ?? "Unknown",
+      code: `U+${code.toString(16).toUpperCase().padStart(4, "0")}`,
+      count: positions.length,
+      positions: positions.slice(0, 20),
+    }))
+    .sort((a, b) => b.count - a.count);
+
+  return { found, cleaned, total: [...counts.values()].reduce((a, b) => a + b.length, 0) };
+}

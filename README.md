@@ -209,7 +209,7 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 1,562 assertions, no test framework needed
+npm test             # 1,639 assertions, no test framework needed
 npm run typecheck
 npm run build        # builds + prerenders all 96 routes
 ```

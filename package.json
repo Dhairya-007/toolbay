@@ -20,7 +20,11 @@
     "desktop:build": "npm run tauri:build -w @toolbay/desktop",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "hooks:install": "git config core.hooksPath .githooks",
-    "check:secrets": "node scripts/check-secrets.mjs --all"
+    "check:secrets": "node scripts/check-secrets.mjs --all",
+    "check:exports": "node scripts/check-exports.mjs",
+    "check:ascii": "node scripts/check-ascii.mjs",
+    "check:counts": "node --experimental-strip-types scripts/check-counts.mjs",
+    "check": "npm run check:secrets && npm run check:exports && npm run check:ascii && npm run check:counts"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

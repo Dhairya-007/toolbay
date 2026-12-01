@@ -31,6 +31,11 @@ const MODEL = "claude-opus-5-5";
 const STORAGE_KEY = "toolbay.anthropic-key";
 
 export function getStoredKey(): string | null {
+  // Guarded on `window`, not on `localStorage` itself: the prerender step
+  // imports this module under Node, where `localStorage` is a lazy global whose
+  // getter warns the moment it is touched - `typeof localStorage` is enough to
+  // trigger it. `window` is plainly undefined there and costs nothing.
+  if (typeof window === "undefined") return null;
   try {
     return localStorage.getItem(STORAGE_KEY);
   } catch {
@@ -39,6 +44,7 @@ export function getStoredKey(): string | null {
 }
 
 export function storeKey(key: string | null): void {
+  if (typeof window === "undefined") return;
   try {
     if (key) localStorage.setItem(STORAGE_KEY, key);
     else localStorage.removeItem(STORAGE_KEY);

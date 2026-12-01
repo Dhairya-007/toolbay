@@ -52,6 +52,19 @@ export default defineConfig({
     // ffmpeg.wasm and the Anthropic SDK are both large and neither is needed
     // for first paint, so keep them out of the entry chunk.
     rollupOptions: {
+      // Dependencies are not ours to fix. Zod ships /** @__PURE__ */ annotations
+      // in positions Rollup will not read, which prints two paragraphs of
+      // warning on every single build. Silence that one class from node_modules
+      // only - anything originating in our own source still surfaces.
+      onwarn(warning, defaultHandler) {
+        if (
+          warning.code === "INVALID_ANNOTATION" &&
+          (warning.id ?? "").includes("node_modules")
+        ) {
+          return;
+        }
+        defaultHandler(warning);
+      },
       output: {
         manualChunks(id) {
           if (id.includes("@ffmpeg")) return "ffmpeg";

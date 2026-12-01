@@ -37,6 +37,19 @@ jobs:
       - name: Typecheck
         run: npm run typecheck
 
+      # Three failures that produce no error message of their own. An ambiguous
+      # star-export resolves to undefined, a non-ASCII shader falls back to a
+      # gradient with nothing logged, and a stale count in the README is wrong
+      # in a way only a reader notices. See docs/MISTAKES.md for all three.
+      - name: Assert no ambiguous star-exports
+        run: npm run check:exports
+
+      - name: Assert shader sources are ASCII
+        run: npm run check:ascii
+
+      - name: Assert documented counts are current
+        run: node --experimental-strip-types scripts/check-counts.mjs --tests
+
       - name: Build the site
         run: npm run build
 

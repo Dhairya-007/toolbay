@@ -76,7 +76,7 @@ step to a package.
 
 ```bash
 npm run dev        # dev server
-npm test           # 1,562 assertions, no framework
+npm test           # 1,639 assertions, no framework
 npm run typecheck
 npm run build      # build + prerender 96 routes
 ```
@@ -91,10 +91,18 @@ work in their area rather than re-deriving the constraints.
 
 ## Traps this repo has already hit
 
+**Read `docs/MISTAKES.md` before writing code here.** It is the full log -
+every defect this repository has introduced, what caused it, and the guard that
+stops it recurring. The shortlist below is the part worth having in working
+memory; the log has the rest, including the ones that never produced an error
+message.
+
 These were real bugs, found and fixed. Do not reintroduce them.
 
-- **`in` walks the prototype chain.** `"constructor" in {}` is `true`. The
-  expression engine resolves every lookup via `hasOwnProperty` for this reason.
+- **Any lookup keyed by caller input needs `hasOwnProperty`.** `"constructor" in
+  {}` is `true`, and `PATTERNS["constructor"]` is a truthy function - so both
+  `in` and a plain truthiness check let inherited keys through. This has now
+  happened twice, in the expression evaluator and in `extract()`.
 - **Namespace imports cannot be tree-shaken.** `import * as Lucide` with a
   computed key pulled in 780 KB of icons. The redesign dropped icons entirely;
   if any library comes back, import its members by name.

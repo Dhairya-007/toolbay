@@ -235,3 +235,25 @@ export function findInvisible(text: string): InvisibleReport {
 
   return { found, cleaned, total: [...counts.values()].reduce((a, b) => a + b.length, 0) };
 }
+
+/* ------------------------------------------------------------- extract */
+
+const PATTERNS: Record<string, RegExp> = {
+  emails: /[\w.+-]+@[\w-]+\.[\w.-]+/g,
+  urls: /https?:\/\/[^\s<>"')\]]+/g,
+  ipv4: /\b(?:(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\.){3}(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\b/g,
+  numbers: /-?\d[\d,]*\.?\d*/g,
+  hashtags: /#[\w-]+/g,
+  mentions: /@[\w.-]+/g,
+  dates: /\b\d{4}-\d{2}-\d{2}\b|\b\d{1,2}\/\d{1,2}\/\d{2,4}\b/g,
+  hexColors: /#(?:[0-9a-f]{3}|[0-9a-f]{6})\b/gi,
+};
+
+export function extract(text: string, kind: keyof typeof PATTERNS, unique: boolean): string[] {
+  const re = PATTERNS[kind];
+  if (!re) throw new Error(`Unknown extraction type: ${kind}`);
+  const found = text.match(re) ?? [];
+  return unique ? [...new Set(found)] : found;
+}
+
+export const extractKinds = Object.keys(PATTERNS);

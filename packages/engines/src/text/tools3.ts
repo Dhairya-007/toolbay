@@ -1,8 +1,10 @@
-import { str, num, type Tool, type ToolResult } from "@toolbay/toolkit";
+import { str, num, humanBytes, type Tool, type ToolResult } from "@toolbay/toolkit";
 import {
-  atbash, caesar, crackCaesar, fromMorse, morseUnsupported, toMorse,
+  atbash, binaryToText, caesar, crackCaesar, fromMorse, hexDump, morseUnsupported,
+  textToBinary, toMorse, type BinaryFormat,
 } from "./ciphers.ts";
 
+const enc = (s: string) => new TextEncoder().encode(s);
 const need = (t: string | undefined, msg: string): string => {
   const v = (t ?? "").trim();
   if (!v) throw new Error(msg);
@@ -104,6 +106,108 @@ export const morseTool: Tool = {
   },
 };
 
+export const binaryTool: Tool = {
+  id: "text-binary",
+  name: "Text to Binary Converter",
+  blurb: "Convert text to binary, hex, decimal or octal bytes and back, encoded as UTF-8.",
+  category: "developer",
+  tags: ["convert"],
+  icon: "Binary",
+  weight: "light",
+  surfaces: ["web", "desktop"],
+  takesText: true,
+  params: [
+    {
+      kind: "select", id: "direction", label: "Direction", default: "encode",
+      options: [{ value: "encode", label: "Text to bytes" }, { value: "decode", label: "Bytes to text" }],
+    },
+    {
+      kind: "select", id: "format", label: "Format", default: "binary",
+      options: [
+        { value: "binary", label: "Binary" }, { value: "hex", label: "Hexadecimal" },
+        { value: "decimal", label: "Decimal" }, { value: "octal", label: "Octal" },
+      ],
+    },
+    { kind: "text", id: "separator", label: "Separator", default: " ", visibleWhen: { param: "direction", equals: "encode" } },
+  ],
+  agent: {
+    verbs: ["text to binary", "binary to text", "ascii to binary", "text to hex"],
+    description: "Converts text to byte values in binary, hex, decimal or octal, and back again.",
+    consumes: [""],
+  },
+  async run(input, params): Promise<ToolResult> {
+    const src = need(input.text, "Enter text, or byte values.");
+    const format = str(params, "format") as BinaryFormat;
+    const encode = str(params, "direction") === "encode";
+    const out = encode ? textToBinary(src, format, str(params, "separator")) : binaryToText(src, format);
+    return {
+      files: [],
+      values: [
+        { label: encode ? format : "Text", value: out.length > 90 ? `${out.length} characters` : out, detail: out.length > 90 ? out : undefined },
+        ...(encode ? [{ label: "Bytes", value: String(new TextEncoder().encode(src).length) }] : []),
+      ],
+      summary: `Converted ${src.length} characters.`,
+      notes: ["Encoded as UTF-8, so an accented or non-Latin character becomes several bytes rather than one wrong one."],
+    };
+  },
+};
+
+export const hexDumpTool: Tool = {
+  id: "hex-dump",
+  name: "Hex Viewer",
+  blurb: "Inspect any file byte by byte - offset, hex columns and printable ASCII side by side.",
+  category: "developer",
+  tags: ["inspect"],
+  icon: "ScanSearch",
+  weight: "light",
+  surfaces: ["web", "desktop"],
+  takesText: true,
+  files: { min: 0, max: 1, accept: [] },
+  params: [
+    {
+      kind: "select", id: "width", label: "Bytes per row", default: "16",
+      options: [{ value: "8", label: "8" }, { value: "16", label: "16" }, { value: "32", label: "32" }],
+    },
+    { kind: "number", id: "limit", label: "Show at most", min: 1, max: 512, default: 64, unit: "KB" },
+  ],
+  agent: {
+    verbs: ["hex dump", "hex viewer", "inspect bytes", "file header", "magic bytes"],
+    description: "Shows a file or text as a hex dump with an ASCII column.",
+    consumes: [""],
+  },
+  async run(input, params): Promise<ToolResult> {
+    const f = input.files[0];
+    const all = f ? f.bytes : enc(need(input.text, "Enter text, or choose a file."));
+    const limit = Math.round(num(params, "limit")) * 1024;
+    const bytes = all.subarray(0, limit);
+    const dump = hexDump(bytes, Number(str(params, "width")));
+
+    // The first bytes identify most formats, which is the common reason to
+    // open a hex viewer at all.
+    const magic = [...bytes.subarray(0, 8)].map((b) => b.toString(16).padStart(2, "0")).join(" ");
+    const SIGNATURES: Array<[string, string]> = [
+      ["89 50 4e 47", "PNG image"], ["ff d8 ff", "JPEG image"], ["47 49 46 38", "GIF image"],
+      ["25 50 44 46", "PDF document"], ["50 4b 03 04", "ZIP archive (or docx/xlsx/jar)"],
+      ["1f 8b", "gzip archive"], ["52 49 46 46", "RIFF container (WAV or WebP)"],
+      ["00 00 00", "possibly MP4 or MOV"], ["7f 45 4c 46", "ELF executable"],
+      ["4d 5a", "Windows executable"], ["ca fe ba be", "Java class or Mach-O fat binary"],
+    ];
+    const guess = SIGNATURES.find(([sig]) => magic.startsWith(sig));
+
+    return {
+      files: [{ name: "hexdump.txt", type: "text/plain", bytes: enc(dump) }],
+      values: [
+        { label: "Size", value: humanBytes(all.byteLength) },
+        { label: "First bytes", value: magic },
+        { label: "Looks like", value: guess ? guess[1] : "no recognised signature" },
+        { label: "Dump", value: `${Math.ceil(bytes.length / Number(str(params, "width")))} rows`, detail: dump },
+      ],
+      summary: `${humanBytes(all.byteLength)}${guess ? ` - ${guess[1]}` : ""}.`,
+      notes: all.byteLength > limit ? [`Showing the first ${humanBytes(limit)} of ${humanBytes(all.byteLength)}.`] : undefined,
+    };
+  },
+};
+
 export const cipherTools: Tool[] = [
-  cipherTool, morseTool,
+  cipherTool, morseTool, binaryTool, hexDumpTool,
 ];

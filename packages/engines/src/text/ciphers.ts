@@ -49,3 +49,58 @@ export function crackCaesar(text: string): Array<{ shift: number; score: number;
   }
   return out.sort((a, b) => a.score - b.score);
 }
+
+/* ---------------------------------------------------------------- morse */
+
+const MORSE: Record<string, string> = {
+  a: ".-", b: "-...", c: "-.-.", d: "-..", e: ".", f: "..-.", g: "--.", h: "....",
+  i: "..", j: ".---", k: "-.-", l: ".-..", m: "--", n: "-.", o: "---", p: ".--.",
+  q: "--.-", r: ".-.", s: "...", t: "-", u: "..-", v: "...-", w: ".--", x: "-..-",
+  y: "-.--", z: "--..", "0": "-----", "1": ".----", "2": "..---", "3": "...--",
+  "4": "....-", "5": ".....", "6": "-....", "7": "--...", "8": "---..", "9": "----.",
+  ".": ".-.-.-", ",": "--..--", "?": "..--..", "'": ".----.", "!": "-.-.--",
+  "/": "-..-.", "(": "-.--.", ")": "-.--.-", "&": ".-...", ":": "---...",
+  ";": "-.-.-.", "=": "-...-", "+": ".-.-.", "-": "-....-", "_": "..--.-",
+  '"': ".-..-.", "@": ".--.-.",
+};
+const FROM_MORSE: Record<string, string> = Object.fromEntries(Object.entries(MORSE).map(([k, v]) => [v, k]));
+
+export function toMorse(text: string): string {
+  // Words are separated by " / ", letters by a single space. Characters with no
+  // Morse equivalent are dropped; morseUnsupported() names them, so the caller
+  // can say so rather than silently losing them.
+  const out = text
+    .trim()
+    .toLowerCase()
+    .split(/\s+/)
+    .map((word) =>
+      [...word]
+        .map((c) => MORSE[c] ?? "")
+        .filter(Boolean)
+        .join(" "),
+    )
+    .filter(Boolean)
+    .join(" / ");
+
+  if (!out) throw new Error("Nothing in that text can be written in Morse.");
+  return out;
+}
+
+export function fromMorse(code: string): string {
+  return code
+    .trim()
+    .split(/\s*\/\s*|\s{3,}/)
+    .map((word) =>
+      word
+        .trim()
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((sym) => FROM_MORSE[sym] ?? "?")
+        .join(""),
+    )
+    .filter(Boolean)
+    .join(" ");
+}
+
+export const morseUnsupported = (text: string): string[] =>
+  [...new Set([...text.toLowerCase()].filter((c) => !/\s/.test(c) && !MORSE[c]))];

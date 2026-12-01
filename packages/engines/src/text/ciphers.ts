@@ -87,9 +87,15 @@ export function toMorse(text: string): string {
 }
 
 export function fromMorse(code: string): string {
+  // A slash is normalised into a wide gap first, so the split needs one
+  // unambiguous pattern instead of the alternation `\s*\/\s*|\s{3,}`. That
+  // alternation measured linear in V8 - the second branch consumes the space
+  // run the first one backtracks over - but a pattern where two branches can
+  // match the same text is worth not having, and CodeQL is right to say so.
   return code
     .trim()
-    .split(/\s*\/\s*|\s{3,}/)
+    .replace(/\//g, "   ")
+    .split(/\s{3,}/)
     .map((word) =>
       word
         .trim()

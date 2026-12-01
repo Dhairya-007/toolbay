@@ -10,6 +10,7 @@ import { audioTools } from "./audio/tools.ts";
 import { documentTools } from "./document/tools.ts";
 import { moreMathTools } from "./math/tools2.ts";
 import { effectTools } from "./image/effects.ts";
+import { cipherTools } from "./text/tools3.ts";
 
 /** Every tool, in catalog order. */
 export const ALL_TOOLS: Tool[] = [
@@ -24,6 +25,7 @@ export const ALL_TOOLS: Tool[] = [
   ...documentTools,
   ...moreMathTools,
   ...effectTools,
+  ...cipherTools,
 ];
 
 /** The canonical registry. Surfaces filter it at startup. */
@@ -54,6 +56,8 @@ export * from "./audio/tools.ts";
 export * from "./document/tools.ts";
 export * from "./math/tools2.ts";
 export * from "./image/effects.ts";
+export * from "./text/tools3.ts";
+export * from "./text/ciphers.ts";
 export * from "./image/pixels.ts";
 export * from "./data/time.ts";
 export * from "./data/csv.ts";

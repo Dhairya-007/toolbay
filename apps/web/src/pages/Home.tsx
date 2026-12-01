@@ -147,7 +147,7 @@ export function Home() {
         </dl>
       </section>
 
-      {/* Tool index. A list, so 27 names are scannable in one screen. */}
+      {/* Tool index. A list, so 83 names stay scannable without pagination. */}
       <section className="mx-auto max-w-[76rem] px-6 pb-20 lg:px-10">
         <Reveal className="rule-draw flex items-baseline justify-between gap-6 pb-4">
           <h2 className="t-title">Popular tools</h2>

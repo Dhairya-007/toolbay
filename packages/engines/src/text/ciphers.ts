@@ -134,3 +134,17 @@ export function binaryToText(input: string, format: BinaryFormat): string {
   });
   return new TextDecoder().decode(new Uint8Array(bytes));
 }
+
+/** A classic hex dump: offset, hex columns, printable ASCII. */
+export function hexDump(bytes: Uint8Array, width = 16): string {
+  const lines: string[] = [];
+  for (let i = 0; i < bytes.length; i += width) {
+    const slice = bytes.subarray(i, i + width);
+    const offset = i.toString(16).padStart(8, "0");
+    const hex = [...slice].map((b) => b.toString(16).padStart(2, "0")).join(" ").padEnd(width * 3 - 1, " ");
+    // Anything outside printable ASCII shows as a dot, as hexdump does.
+    const ascii = [...slice].map((b) => (b >= 0x20 && b < 0x7f ? String.fromCharCode(b) : ".")).join("");
+    lines.push(`${offset}  ${hex}  |${ascii}|`);
+  }
+  return lines.join("\n");
+}

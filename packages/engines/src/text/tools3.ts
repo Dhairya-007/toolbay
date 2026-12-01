@@ -1,6 +1,6 @@
 import { str, num, humanBytes, type Tool, type ToolResult } from "@toolbay/toolkit";
 import {
-  atbash, binaryToText, caesar, crackCaesar, fromMorse, hexDump, morseUnsupported,
+  atbash, binaryToText, caesar, crackCaesar, fromMorse, hexDump, hmac, morseUnsupported,
   textToBinary, toMorse, type BinaryFormat,
 } from "./ciphers.ts";
 
@@ -208,6 +208,55 @@ export const hexDumpTool: Tool = {
   },
 };
 
+export const hmacTool: Tool = {
+  id: "hmac-generator",
+  name: "HMAC Generator",
+  blurb: "Compute a keyed hash for signing a webhook or an API request. The key never leaves the tab.",
+  category: "developer",
+  tags: ["privacy"],
+  icon: "FileSignature",
+  weight: "light",
+  surfaces: ["web", "desktop"],
+  takesText: true,
+  params: [
+    { kind: "text", id: "secret", label: "Secret key", default: "", placeholder: "your signing secret" },
+    {
+      kind: "select", id: "algorithm", label: "Algorithm", default: "SHA-256",
+      options: [
+        { value: "SHA-256", label: "HMAC-SHA256 - the usual choice" },
+        { value: "SHA-512", label: "HMAC-SHA512" },
+        { value: "SHA-384", label: "HMAC-SHA384" },
+        { value: "SHA-1", label: "HMAC-SHA1 - legacy only" },
+      ],
+    },
+  ],
+  agent: {
+    verbs: ["hmac", "sign request", "webhook signature", "keyed hash"],
+    description: "Computes an HMAC of a message with a secret key.",
+    asks: ["algorithm"],
+    consumes: [""],
+  },
+  async run(input, params): Promise<ToolResult> {
+    const message = need(input.text, "Enter the message to sign.");
+    const secret = str(params, "secret");
+    if (!secret) throw new Error("Enter the signing secret.");
+    const algorithm = str(params, "algorithm") as "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512";
+    const digest = await hmac(message, secret, algorithm);
+    return {
+      files: [],
+      values: [
+        { label: `HMAC-${algorithm.replace("-", "")}`, value: digest },
+        { label: "Message length", value: `${message.length} characters` },
+      ],
+      summary: `${digest.slice(0, 32)}...`,
+      notes: [
+        "Computed with the browser's own WebCrypto HMAC. The secret stays in this tab and is not stored anywhere - reload and it is gone.",
+        "When you compare an HMAC in your own code, use a constant-time comparison. A plain === leaks timing information that can be used to forge a signature byte by byte.",
+      ],
+    };
+  },
+};
+
 export const cipherTools: Tool[] = [
-  cipherTool, morseTool, binaryTool, hexDumpTool,
+  cipherTool, morseTool, binaryTool, hexDumpTool, hmacTool,
 ];

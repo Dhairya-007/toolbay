@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Layout } from "./components/Layout.tsx";
 import { Cursor } from "./components/Cursor.tsx";
+import { CommandPalette } from "./components/CommandPalette.tsx";
 import { PageTransition } from "./components/PageTransition.tsx";
 import { initSmoothScroll } from "./lib/scroll.ts";
 import { Home } from "./pages/Home.tsx";
@@ -18,6 +19,7 @@ export function App() {
   return (
     <Layout>
       <Cursor />
+      <CommandPalette />
       <PageTransition>
         <Routes>
           <Route path="/" element={<Home />} />

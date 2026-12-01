@@ -75,7 +75,21 @@ export function Layout({ children }: { children: React.ReactNode }) {
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-5">
+          <div className="ml-auto flex items-center gap-4">
+            {/* A visible affordance for the palette: a shortcut nobody knows
+                about is a shortcut nobody uses. */}
+            <button
+              type="button"
+              className="palette-trigger hidden lg:inline-flex"
+              onClick={() =>
+                window.dispatchEvent(
+                  new KeyboardEvent("keydown", { key: "k", metaKey: true, bubbles: true }),
+                )
+              }
+            >
+              Find a tool
+              <kbd>{"\u2318K"}</kbd>
+            </button>
             <ThemeToggle />
             <a
               href={BRAND.repoUrl}

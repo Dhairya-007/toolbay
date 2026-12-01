@@ -20,29 +20,44 @@ const CATEGORY_COPY: Record<Category, { title: string; blurb: string; keywords: 
       "Trim, compress, convert and reframe video without uploading a byte. Powered by ffmpeg compiled to WebAssembly, so it runs in the tab.",
     keywords: ["video tools no upload", "trim video online free", "compress video browser", "video to gif", "ffmpeg wasm tools"],
   },
+  audio: {
+    title: "Audio tools, no upload required",
+    blurb:
+      "Convert between MP3, WAV, M4A, OGG and FLAC, or trim a recording with clean fades. Runs on the same local ffmpeg build as the video tools.",
+    keywords: ["audio converter no upload", "trim audio online", "wav to mp3", "convert audio browser", "flac converter"],
+  },
+  document: {
+    title: "Document tools",
+    blurb:
+      "Turn photos and scans into a single PDF without handing the pages to anyone. Written locally, one image per page.",
+    keywords: ["images to pdf", "jpg to pdf", "scan to pdf no upload", "photos to pdf offline"],
+  },
+  developer: {
+    title: "Developer tools that never see your data",
+    blurb:
+      "Format JSON, decode a JWT, hash a file, generate a password or a QR code. What you paste into these is often a credential, which is exactly why it should not travel.",
+    keywords: [
+      "developer tools no upload", "json formatter", "jwt decoder offline", "hash generator",
+      "password generator", "qr code generator", "base64 encoder", "regex tester",
+    ],
+  },
+  text: {
+    title: "Text tools",
+    blurb:
+      "Count, compare, sort, de-duplicate and rewrite text. Small jobs that should not require sending a document anywhere.",
+    keywords: ["word counter", "text diff", "sort lines", "find and replace", "case converter"],
+  },
+  data: {
+    title: "Data tools for messy real-world files",
+    blurb:
+      "Convert CSV to JSON and back, clean a ragged export, convert colours and check contrast, and make sense of a Unix timestamp.",
+    keywords: ["csv to json", "csv cleaner", "colour converter", "contrast checker", "timestamp converter"],
+  },
   math: {
     title: "Maths tools with the working shown",
     blurb:
       "An expression solver with symbolic derivatives, a matrix calculator that shows its row operations, and a unit converter that gets KB versus KiB right.",
     keywords: ["derivative calculator", "matrix calculator steps", "unit converter", "expression solver", "rref calculator"],
-  },
-  text: {
-    title: "Developer tools that never see your data",
-    blurb:
-      "Format JSON, decode a JWT, hash a file, generate a password or a QR code - all in your browser. The things you paste into these are often credentials, which is exactly why they should not travel.",
-    keywords: [
-      "developer tools no upload", "json formatter", "jwt decoder offline",
-      "hash generator", "password generator", "qr code generator", "base64 encoder",
-    ],
-  },
-  data: {
-    title: "Data tools for messy real-world files",
-    blurb:
-      "Convert CSV to JSON and back, clean up a ragged export, convert colours and check contrast, and make sense of a Unix timestamp. Nothing is uploaded.",
-    keywords: [
-      "csv to json", "csv cleaner", "colour converter", "contrast checker",
-      "timestamp converter", "data tools no upload",
-    ],
   },
 };
 

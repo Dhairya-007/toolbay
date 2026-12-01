@@ -38,7 +38,12 @@ export class Registry {
   }
 
   categories(): Category[] {
-    const order: Category[] = ["image", "video", "math", "text", "data"];
+    // Explicit order, so the catalogue reads in a deliberate sequence rather
+    // than however the tools happen to be registered. Anything not listed here
+    // simply would not appear, so a new category must be added.
+    const order: Category[] = [
+      "image", "video", "audio", "document", "developer", "text", "data", "math",
+    ];
     const present = new Set(this.tools.map((t) => t.category));
     return order.filter((c) => present.has(c));
   }

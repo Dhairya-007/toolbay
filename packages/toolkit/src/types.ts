@@ -14,7 +14,40 @@
  * in a Web Worker and inside the Tauri shell without a branch.
  */
 
-export type Category = "image" | "video" | "math" | "text" | "data";
+/**
+ * The primary segment a tool belongs to. One each, and it decides the URL.
+ *
+ * "text" used to carry every developer tool as well, which made it the
+ * category nobody could predict the contents of. Developer tooling is now its
+ * own segment, and audio and document are separated from video and image.
+ */
+export type Category =
+  | "image"
+  | "video"
+  | "audio"
+  | "document"
+  | "developer"
+  | "text"
+  | "data"
+  | "math";
+
+/**
+ * Cross-cutting labels. A category answers "what kind of file", a tag answers
+ * "what am I trying to do" - and those are different questions. Metadata
+ * removal is an image tool and a privacy tool; a QR generator is a developer
+ * tool and a sharing tool. Tags let one tool appear wherever it is useful
+ * without duplicating it.
+ */
+export type Tag =
+  | "privacy"
+  | "social"
+  | "web"
+  | "batch"
+  | "convert"
+  | "compress"
+  | "generate"
+  | "inspect"
+  | "offline-only";
 
 export type Surface = "web" | "desktop";
 
@@ -142,6 +175,8 @@ export interface Tool {
   /** One sentence for the catalog card. No marketing. */
   blurb: string;
   category: Category;
+  /** Cross-cutting labels, for task-based browsing. */
+  tags?: Tag[];
   /** Lucide icon name. */
   icon: string;
   weight: Weight;

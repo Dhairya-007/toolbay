@@ -936,6 +936,189 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
     related: ["csv-json", "uuid-generator", "math-units"],
   },
 
+  "number-base": {
+    title: "Number Base Converter - Hex, Binary, Decimal",
+    description:
+      "Convert between binary, octal, decimal, hexadecimal and base 36. Uses big integers, so 64-bit values keep every digit instead of rounding.",
+    keywords: ["hex to decimal", "decimal to binary", "number base converter", "binary converter", "hex converter", "base36"],
+    intro:
+      "Most converters parse into a JavaScript number, which silently rounds anything past 2^53 - so a 64-bit identifier comes back wrong in the last few digits. This parses with BigInt, so the value you put in is the value you get out.",
+    faqs: [
+      {
+        q: "Why does my large number convert incorrectly elsewhere?",
+        a: "Because JavaScript numbers are 64-bit floats and lose precision above 9,007,199,254,740,991. A Snowflake ID or a 64-bit hash exceeds that, and the last digits quietly change. This tool uses arbitrary-precision integers.",
+      },
+    ],
+    related: ["hash-generator", "base64-encode", "timestamp-convert"],
+  },
+  "markdown-html": {
+    title: "Markdown to HTML Converter",
+    description:
+      "Convert Markdown to clean HTML in your browser. Raw HTML in the source is escaped, so pasted content cannot inject script.",
+    keywords: ["markdown to html", "md to html", "markdown converter", "markdown preview", "convert markdown online"],
+    intro:
+      "Handles headings, emphasis, code, links, images, lists, quotes, rules and tables. Everything is escaped before any markup is inserted, so a document containing a script tag renders as visible text rather than running - which is not true of every converter.",
+    faqs: [
+      {
+        q: "Does it support all of CommonMark?",
+        a: "No - a useful subset. Headings, emphasis, inline and fenced code, links, images, ordered and unordered lists, block quotes, horizontal rules and tables. Footnotes, reference links and nested lists are not implemented.",
+      },
+      {
+        q: "Is raw HTML passed through?",
+        a: "No, deliberately. Many converters allow it, which makes pasting someone else's Markdown an XSS risk. Here it is escaped and shows as text.",
+      },
+    ],
+    related: ["html-entities", "json-format", "text-stats"],
+  },
+  "cron-parse": {
+    title: "Cron Expression Explainer & Next Run",
+    description:
+      "Explain a cron expression in plain English and see exactly when it next runs. Includes the day-of-month and day-of-week rule most people get wrong.",
+    keywords: ["cron expression", "crontab generator", "cron parser", "explain cron", "cron next run", "cron schedule checker"],
+    intro:
+      "Reads each of the five fields, says what it means, and lists the next runs so you can check the schedule does what you think. It also surfaces the rule that catches nearly everyone: when both day-of-month and day-of-week are restricted, cron fires if either matches - not both.",
+    faqs: [
+      {
+        q: "Why does my schedule run more often than I expect?",
+        a: 'Almost always the day rule. "0 0 13 * 5" does not mean "Friday the 13th" - it means the 13th of any month OR any Friday. When both day fields are restricted, cron ORs them.',
+      },
+      {
+        q: "Which time zone are the next runs in?",
+        a: "Yours, as the page shows. A server running the same expression uses its own time zone, which is a common and expensive surprise. Check what your scheduler is set to.",
+      },
+      {
+        q: "Does it support six-field expressions?",
+        a: "No. Five fields is standard cron. Six-field forms that add seconds come from Quartz and Spring, and are not interchangeable.",
+      },
+    ],
+    related: ["timestamp-convert", "regex-test", "json-format"],
+  },
+  "env-json": {
+    title: ".env to JSON Converter - Offline",
+    description:
+      "Convert a .env file to JSON or back, handling quotes, comments and export prefixes. Runs in your browser, which matters because .env files hold credentials.",
+    keywords: ["env to json", "dotenv converter", "json to env", "environment variables converter", "parse .env file"],
+    intro:
+      "A .env file is usually a list of live secrets. Pasting one into a website is handing over your database password, and most online converters are websites. This one runs in your browser and transmits nothing - which is the only responsible way to offer this conversion.",
+    faqs: [
+      {
+        q: "Is it safe to paste a real .env file?",
+        a: "Safer than anywhere else: the parsing is local and nothing is sent. Confirm with your Network tab. Even so, treat anything that passes through a clipboard with care, and rotate credentials you are unsure about.",
+      },
+      {
+        q: "How are quotes handled?",
+        a: "Both kinds are stripped. Inside double quotes, \\n becomes a newline and escaped quotes are honoured, as dotenv does. Unquoted values have trailing comments removed.",
+      },
+    ],
+    related: ["json-format", "password-generator", "json-types"],
+  },
+  "json-types": {
+    title: "JSON to TypeScript Interface Generator",
+    description:
+      "Generate TypeScript interfaces from a sample JSON response, including nested objects and union types for mixed arrays. Runs in your browser.",
+    keywords: ["json to typescript", "generate typescript types", "json to interface", "typescript type generator", "infer types from json"],
+    intro:
+      "Paste an API response and get interfaces for it, with nested objects extracted into their own named types and mixed arrays described as unions rather than flattened to any. Identical shapes are detected and reused instead of being duplicated under different names.",
+    faqs: [
+      {
+        q: "Why is a field marked optional?",
+        a: "Because it was null in your sample. Null usually means the key is sometimes absent, so it is marked optional rather than typed as null.",
+      },
+      {
+        q: "Can I trust the output as-is?",
+        a: "Treat it as a starting point. It is inferred from one example, so a field that happens to be present will look required and a number that happens to be an integer is typed as number. Check it against the actual schema.",
+      },
+    ],
+    related: ["json-format", "env-json", "csv-json"],
+  },
+  "sort-lines": {
+    title: "Sort & Deduplicate Lines Online",
+    description:
+      "Sort, reverse, shuffle, number or de-duplicate lines of text, with natural number ordering. Runs in your browser with nothing uploaded.",
+    keywords: ["sort lines", "remove duplicate lines", "deduplicate text", "alphabetize list", "shuffle lines", "sort text online"],
+    intro:
+      "Sorting uses natural ordering, so \"item 9\" comes before \"item 10\" rather than after it - which is what a plain string sort gets wrong and what you almost always want.",
+    faqs: [
+      {
+        q: "What is natural ordering?",
+        a: "Numbers inside text are compared as numbers. A plain sort puts \"item 10\" before \"item 9\" because 1 precedes 9 as a character. Natural ordering compares 10 against 9 and gets it right.",
+      },
+    ],
+    related: ["find-replace", "text-diff", "text-stats"],
+  },
+  "find-replace": {
+    title: "Find & Replace Text Online",
+    description:
+      "Replace text across a whole document, literally or with a regular expression including $1 backreferences. Runs locally with nothing uploaded.",
+    keywords: ["find and replace", "replace text online", "bulk find replace", "regex replace", "search and replace tool"],
+    intro:
+      "Literal mode escapes your search text, so searching for \"a.b\" finds exactly that rather than matching \"axb\" - a trap in tools that quietly treat everything as a pattern. Turn on regex when you want the power, and use $1 and $2 in the replacement to reuse captured groups.",
+    faqs: [
+      {
+        q: "Why did my search for a dot match everything?",
+        a: "In a tool that always uses regular expressions, a dot means any character. Here literal mode escapes it, so a dot is a dot. Turn regex on only when you mean to.",
+      },
+    ],
+    related: ["sort-lines", "regex-test", "text-diff"],
+  },
+  "audio-convert": {
+    title: "Audio Converter - MP3, WAV, FLAC, M4A",
+    description:
+      "Convert audio between MP3, WAV, M4A, OGG and FLAC in your browser. No upload, no account, no file size limit beyond your own machine.",
+    keywords: ["audio converter", "wav to mp3", "convert audio online", "m4a to mp3", "flac converter", "audio converter no upload"],
+    intro:
+      "Runs ffmpeg compiled to WebAssembly, so the file is converted where it already is. A long recording never has to crawl up your connection first, and a confidential interview never reaches anyone else's disk.",
+    faqs: [
+      {
+        q: "Which bitrate should I pick?",
+        a: "192 kbps is transparent for most listening. 128 is fine for speech and podcasts. 320 is the practical maximum for MP3 and mostly matters if the file will be edited again.",
+      },
+      {
+        q: "Will converting to FLAC improve quality?",
+        a: "No. FLAC is lossless, so it preserves exactly what it is given - but what a lossy MP3 discarded is gone. Converting MP3 to FLAC makes a much larger file that sounds identical.",
+      },
+    ],
+    related: ["audio-trim", "video-extract-audio", "video-mute"],
+  },
+  "audio-trim": {
+    title: "Trim Audio Online - No Upload",
+    description:
+      "Cut a section out of an audio file with optional fade in and out. Runs in your browser, so the recording never leaves your device.",
+    keywords: ["trim audio", "cut audio online", "audio trimmer", "crop mp3", "audio cutter free", "trim mp3 online"],
+    intro:
+      "Cut out the section you want and fade the edges so the cut does not click. Useful for ringtones, podcast clips and trimming dead air off the front of a recording - all without sending the audio anywhere.",
+    faqs: [
+      {
+        q: "Why add a fade?",
+        a: "Cutting mid-waveform produces an audible click, because the signal jumps instantly from some value to silence. A fade of even a tenth of a second removes it.",
+      },
+    ],
+    related: ["audio-convert", "video-extract-audio", "video-trim"],
+  },
+  "images-to-pdf": {
+    title: "Images to PDF Converter - No Upload",
+    description:
+      "Combine photos or scans into a single PDF in your browser. Nothing is uploaded, which matters when the pages are documents you are scanning.",
+    keywords: ["images to pdf", "jpg to pdf", "png to pdf", "photos to pdf", "scan to pdf", "combine images into pdf", "image to pdf no upload"],
+    intro:
+      "People convert images to PDF to send a passport, a contract or a signed form. Those are exactly the pages that should not pass through a stranger's server. This writes the PDF in your browser: the images are embedded as JPEG and the file is assembled locally.",
+    faqs: [
+      {
+        q: "Which page size should I choose?",
+        a: "Fit, unless it will be printed. Fit makes each page exactly the size of its image, so there is no white border and nothing is scaled. Choose A4 or Letter when the document has to go on paper.",
+      },
+      {
+        q: "What order do the pages come out in?",
+        a: "The order the files are listed in. Arrange them before running - a scan of page 10 sorted before page 2 is the usual cause of a jumbled document.",
+      },
+      {
+        q: "Can it merge or split existing PDFs?",
+        a: "No. Writing a PDF is straightforward; reading one needs a full parser, which is a much larger job. This writes new documents from images only.",
+      },
+    ],
+    related: ["image-compress", "image-crop", "image-strip-metadata"],
+  },
+
   "math-evaluate": {
     title: "Expression Solver With Steps",
     description:

@@ -104,3 +104,33 @@ export function fromMorse(code: string): string {
 
 export const morseUnsupported = (text: string): string[] =>
   [...new Set([...text.toLowerCase()].filter((c) => !/\s/.test(c) && !MORSE[c]))];
+
+/* --------------------------------------------------------------- binary */
+
+export type BinaryFormat = "binary" | "hex" | "decimal" | "octal";
+
+export function textToBinary(text: string, format: BinaryFormat, separator: string): string {
+  // Encode through UTF-8 so non-ASCII produces real byte values rather than
+  // UTF-16 code units, which would be wrong for anything above U+00FF.
+  const bytes = new TextEncoder().encode(text);
+  const radix = { binary: 2, hex: 16, decimal: 10, octal: 8 }[format];
+  const pad = { binary: 8, hex: 2, decimal: 0, octal: 3 }[format];
+  return [...bytes].map((b) => b.toString(radix).padStart(pad, "0")).join(separator);
+}
+
+export function binaryToText(input: string, format: BinaryFormat): string {
+  const radix = { binary: 2, hex: 16, decimal: 10, octal: 8 }[format];
+  const tokens =
+    format === "hex" && !/[\s,]/.test(input.trim())
+      ? (input.trim().replace(/^0x/i, "").match(/.{1,2}/g) ?? [])
+      : input.trim().split(/[\s,]+/).filter(Boolean);
+
+  const bytes = tokens.map((t) => {
+    const v = parseInt(t.replace(/^0[xbo]/i, ""), radix);
+    if (Number.isNaN(v) || v < 0 || v > 255) {
+      throw new Error(`"${t}" is not a valid byte in ${format}.`);
+    }
+    return v;
+  });
+  return new TextDecoder().decode(new Uint8Array(bytes));
+}

@@ -140,30 +140,20 @@ function ogCard(title, subtitle, tag) {
   const lines = wrap(title, 26);
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0b0f14"/>
-      <stop offset="1" stop-color="#10151c"/>
-    </linearGradient>
-  </defs>
-  <rect width="1200" height="630" fill="url(#bg)"/>
-  <g stroke="#ffffff" stroke-opacity="0.04">
-    ${Array.from({ length: 13 }, (_, i) => `<line x1="${i * 96}" y1="0" x2="${i * 96}" y2="630"/>`).join("")}
-    ${Array.from({ length: 7 }, (_, i) => `<line x1="0" y1="${i * 96}" x2="1200" y2="${i * 96}"/>`).join("")}
-  </g>
-  <rect x="72" y="70" width="52" height="52" rx="13" fill="#2dd4bf"/>
-  <path d="M98 82 l18 7 v14 c0 10.6-7.2 18.7-18 22-10.8-3.3-18-11.4-18-22 V89 Z" fill="#07090c"/>
-  <text x="142" y="106" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="30" font-weight="700" fill="#dde4ea">${esc(BRAND.name)}</text>
-  <text x="1128" y="106" text-anchor="end" font-family="system-ui,-apple-system,sans-serif" font-size="22" fill="#2dd4bf">${esc(tag)}</text>
+  <rect width="1200" height="630" fill="#faf9f6"/>
+  <rect x="72" y="74" width="26" height="26" fill="#c0391a"/>
+  <text x="112" y="97" font-family="IBM Plex Sans,system-ui,sans-serif" font-size="27" font-weight="600" letter-spacing="-0.8" fill="#16150f">${esc(BRAND.name)}</text>
+  <text x="1128" y="97" text-anchor="end" font-family="IBM Plex Mono,ui-monospace,monospace" font-size="19" letter-spacing="2" fill="#94908a">${esc(tag.toUpperCase())}</text>
+  <line x1="72" y1="132" x2="1128" y2="132" stroke="#e2ded3" stroke-width="1"/>
   ${lines
     .map(
       (l, i) =>
-        `<text x="72" y="${255 + i * 74}" font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" font-size="64" font-weight="700" fill="#ffffff">${esc(l)}</text>`,
+        `<text x="72" y="${262 + i * 76}" font-family="IBM Plex Sans,system-ui,sans-serif" font-size="66" font-weight="600" letter-spacing="-2.2" fill="#16150f">${esc(l)}</text>`,
     )
     .join("\n  ")}
-  <text x="72" y="${270 + lines.length * 74}" font-family="system-ui,-apple-system,sans-serif" font-size="27" fill="#8798a8">${esc(subtitle)}</text>
-  <rect x="72" y="516" width="1056" height="1" fill="#1e2733"/>
-  <text x="72" y="564" font-family="system-ui,-apple-system,sans-serif" font-size="23" fill="#b6c2cd">Runs in your browser - nothing is uploaded</text>
+  <text x="72" y="${282 + lines.length * 76}" font-family="IBM Plex Sans,system-ui,sans-serif" font-size="26" fill="#6a665c">${esc(subtitle)}</text>
+  <line x1="72" y1="524" x2="1128" y2="524" stroke="#e2ded3" stroke-width="1"/>
+  <text x="72" y="568" font-family="IBM Plex Sans,system-ui,sans-serif" font-size="23" fill="#16150f">Runs in your browser. Nothing is uploaded.</text>
 </svg>`;
 }
 

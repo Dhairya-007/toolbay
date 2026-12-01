@@ -70,7 +70,6 @@ export default defineConfig({
           if (id.includes("@ffmpeg")) return "ffmpeg";
           if (id.includes("@anthropic-ai") || id.includes("/zod/")) return "agent-model";
           if (id.includes("node_modules/react") || id.includes("react-router")) return "react";
-          if (id.includes("lucide-react")) return "icons";
           return undefined;
         },
       },

@@ -1,42 +1,35 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, Zap } from "lucide-react";
 import type { Tool } from "@toolbay/toolkit";
-import { icon } from "../lib/icons.ts";
 
-const ACCENT: Record<string, string> = {
-  image: "text-amber-soft",
-  video: "text-sky-soft",
-  math: "text-emerald-soft",
-  text: "text-violet-soft",
-  data: "text-violet-soft",
-};
-
-export function ToolCard({ tool }: { tool: Tool }) {
-  const Icon = icon(tool.icon);
+/**
+ * A tool in a list, not a card.
+ *
+ * The catalog was a grid of bordered, tinted, rounded boxes - which is the
+ * template look, and also wasteful: 27 cards is a wall of chrome around very
+ * little text. A ruled list reads faster, scans like an index, and lets the
+ * tool names sit at a size you can actually read.
+ */
+export function ToolRow({ tool, index }: { tool: Tool; index?: number }) {
   return (
     <Link
       to={`/tools/${tool.id}`}
-      className="group flex flex-col rounded-xl border border-ink-800 bg-ink-850/60 p-5 transition-all hover:-translate-y-0.5 hover:border-ink-600 hover:bg-ink-850"
+      className="rule-b group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 py-5 transition-colors sm:grid-cols-[3rem_minmax(0,14rem)_1fr_auto] sm:gap-x-8"
     >
-      <div className="flex items-center gap-3">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg border border-ink-700 bg-ink-900">
-          <Icon className={`h-5 w-5 ${ACCENT[tool.category] ?? "text-ink-200"}`} aria-hidden />
-        </span>
-        <h3 className="font-semibold leading-tight">{tool.name}</h3>
-      </div>
-      <p className="mt-3 flex-1 text-sm leading-relaxed text-ink-300">{tool.blurb}</p>
-      <div className="mt-4 flex items-center gap-2 text-xs text-ink-400">
-        {tool.weight === "heavy" && (
-          <span className="inline-flex items-center gap-1 rounded-full border border-ink-700 px-2 py-0.5">
-            <Zap className="h-3 w-3" aria-hidden />
-            Faster in the app
-          </span>
-        )}
-        <span className="ml-auto inline-flex items-center gap-1 text-accent-400 opacity-0 transition-opacity group-hover:opacity-100">
-          Open
-          <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-        </span>
-      </div>
+      <span className="t-data text-ink-faint">
+        {index !== undefined ? String(index + 1).padStart(2, "0") : ""}
+      </span>
+
+      <h3 className="text-[1.0625rem] font-medium tracking-[-0.012em] transition-colors group-hover:text-accent">
+        {tool.name}
+      </h3>
+
+      <p className="col-start-2 mt-1.5 text-[0.9375rem] leading-snug text-ink-muted sm:col-start-3 sm:mt-0">
+        {tool.blurb}
+      </p>
+
+      <span className="t-data col-start-2 mt-2 text-ink-faint sm:col-start-4 sm:mt-0 sm:text-right">
+        {tool.weight === "heavy" ? "faster in app" : tool.category}
+      </span>
     </Link>
   );
 }

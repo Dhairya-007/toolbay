@@ -1,14 +1,13 @@
 import { useCallback, useId, useRef, useState } from "react";
-import { UploadCloud, X, FileWarning } from "lucide-react";
 import type { InputFile, Tool } from "@toolbay/toolkit";
 import { humanBytes, toInputFiles } from "../lib/files.ts";
 
 /**
  * The file input.
  *
- * Note the wording throughout: "choose", never "upload". The word upload is
- * the thing we are differentiating against, so using it in our own UI - even
- * loosely, as most sites do - would undercut the whole claim.
+ * Note the wording: "choose", never "upload". Upload is the thing this product
+ * exists to avoid, so using the word loosely in our own interface - as every
+ * other tool site does - would quietly undercut the claim.
  */
 export function FileDrop({
   tool,
@@ -37,8 +36,7 @@ export function FileDrop({
         return ok;
       });
       setRejected(bad);
-      const combined = max === 1 ? good.slice(0, 1) : [...files, ...good].slice(0, max);
-      onChange(combined);
+      onChange(max === 1 ? good.slice(0, 1) : [...files, ...good].slice(0, max));
     },
     [accept, files, max, onChange],
   );
@@ -66,16 +64,15 @@ export function FileDrop({
         role="button"
         tabIndex={0}
         aria-describedby={id}
-        className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-colors ${
-          dragging ? "border-accent-500 bg-accent-500/5" : "border-ink-700 bg-ink-850/40 hover:border-ink-600"
+        className={`cursor-pointer px-8 py-16 text-center transition-colors ${
+          dragging
+            ? "bg-accent-sunk outline outline-1 outline-accent"
+            : "bg-paper-sunk outline outline-1 outline-rule hover:outline-ink-faint"
         }`}
       >
-        <UploadCloud className="mx-auto h-9 w-9 text-ink-400" aria-hidden />
-        <p className="mt-3 font-medium">
-          Drop {max === 1 ? "a file" : "files"} here, or click to choose
-        </p>
-        <p id={id} className="mt-1.5 text-sm text-ink-400">
-          Processed on this device. Nothing is sent anywhere.
+        <p className="t-head">Drop {max === 1 ? "a file" : "files"} here</p>
+        <p id={id} className="mx-auto measure mt-2 text-[0.9375rem] text-ink-muted">
+          Or click to choose. Processed on this device &mdash; nothing is sent anywhere.
           {max > 1 && ` Up to ${max} files.`}
         </p>
         <input
@@ -92,35 +89,36 @@ export function FileDrop({
       </div>
 
       {rejected.length > 0 && (
-        <div className="mt-3 flex gap-2 rounded-lg border border-amber-500/30 bg-amber-500/5 p-3 text-sm text-amber-200">
-          <FileWarning className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <div>
-            <p className="font-medium">This tool cannot read {rejected.length === 1 ? "one file" : `${rejected.length} files`}:</p>
-            <ul className="mt-1 list-inside list-disc text-amber-200/80">
-              {rejected.slice(0, 3).map((r) => (
-                <li key={r}>{r}</li>
-              ))}
-            </ul>
-          </div>
+        <div className="mt-4 border-l-2 border-accent bg-accent-sunk px-4 py-3">
+          <p className="text-[0.9375rem] font-medium">
+            This tool cannot read {rejected.length === 1 ? "one file" : `${rejected.length} files`}
+          </p>
+          <ul className="t-data mt-1.5 space-y-0.5 text-ink-muted">
+            {rejected.slice(0, 3).map((r) => (
+              <li key={r}>{r}</li>
+            ))}
+          </ul>
         </div>
       )}
 
       {files.length > 0 && (
-        <ul className="mt-3 space-y-1.5">
+        <ul className="mt-6">
           {files.map((f, i) => (
             <li
               key={`${f.name}-${i}`}
-              className="flex items-center gap-3 rounded-lg border border-ink-800 bg-ink-850 px-3 py-2 text-sm"
+              className="rule-b flex items-baseline gap-4 py-2.5 first:border-t first:border-rule"
             >
-              <span className="truncate font-medium">{f.name}</span>
-              <span className="ml-auto shrink-0 font-mono text-xs text-ink-400">{humanBytes(f.bytes.byteLength)}</span>
+              <span className="truncate text-[0.9375rem]">{f.name}</span>
+              <span className="t-data ml-auto shrink-0 text-ink-faint">
+                {humanBytes(f.bytes.byteLength)}
+              </span>
               <button
                 type="button"
                 onClick={() => onChange(files.filter((_, j) => j !== i))}
-                className="shrink-0 rounded p-1 text-ink-400 hover:bg-ink-800 hover:text-ink-100"
+                className="t-data shrink-0 text-ink-faint transition-colors hover:text-accent"
                 aria-label={`Remove ${f.name}`}
               >
-                <X className="h-4 w-4" aria-hidden />
+                remove
               </button>
             </li>
           ))}

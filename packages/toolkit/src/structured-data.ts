@@ -222,8 +222,8 @@ export function renderMeta(input: MetaInput): string {
     `<meta name="twitter:description" content="${escapeAttr(input.description)}">`,
     `<meta name="twitter:image" content="${escapeAttr(image)}">`,
 
-    `<meta name="theme-color" content="#0b0f14" media="(prefers-color-scheme: dark)">`,
-    `<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">`,
+    `<meta name="theme-color" content="#121210" media="(prefers-color-scheme: dark)">`,
+    `<meta name="theme-color" content="#faf9f6" media="(prefers-color-scheme: light)">`,
   ].filter(Boolean);
 
   for (const ld of input.ld ?? []) {

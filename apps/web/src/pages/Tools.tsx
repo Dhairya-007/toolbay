@@ -1,10 +1,8 @@
 import { useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Search } from "lucide-react";
 import { BRAND, catalogLd, type Category } from "@toolbay/toolkit";
 import { registry } from "@toolbay/engines";
-import { Hero } from "../components/Layout.tsx";
-import { ToolCard } from "../components/ToolCard.tsx";
+import { ToolRow } from "../components/ToolCard.tsx";
 import { useSeo } from "../lib/seo.ts";
 
 const CATEGORY_COPY: Record<Category, { title: string; blurb: string; keywords: string[] }> = {
@@ -35,10 +33,7 @@ export function Tools() {
   const [query, setQuery] = useState("");
 
   const copy = category ? CATEGORY_COPY[category] : null;
-  const scoped = useMemo(
-    () => (category ? registry.byCategory(category) : [...registry.tools]),
-    [category],
-  );
+  const scoped = useMemo(() => (category ? registry.byCategory(category) : [...registry.tools]), [category]);
   const shown = useMemo(() => {
     if (!query.trim()) return scoped;
     const ids = new Set(registry.search(query).map((t) => t.id));
@@ -53,83 +48,79 @@ export function Tools() {
     ld: [catalogLd(registry)],
   });
 
-  const grouped = category ? null : registry.categories();
+  const grouped = !category && !query.trim();
 
   return (
     <>
-      <Hero
-        eyebrow={category ? `${scoped.length} ${category} tools` : `${registry.tools.length} tools`}
-        title={copy?.title ?? "Every tool, running on your device"}
-      >
-        <p className="mt-5 max-w-2xl leading-relaxed text-ink-300">
-          {copy?.blurb ??
-            "Nothing here uploads your files. Pick a tool and it runs in this tab, or install the desktop app for folders and larger files."}
-        </p>
-        <div className="mt-7 flex max-w-md items-center gap-2 rounded-xl border border-ink-700 bg-ink-850 px-3.5 py-2.5">
-          <Search className="h-4 w-4 shrink-0 text-ink-400" aria-hidden />
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search tools - try 'exif', 'gif', 'matrix'"
-            className="w-full bg-transparent text-sm outline-none"
-            aria-label="Search tools"
-          />
-        </div>
-        {category && (
-          <nav className="mt-5 flex flex-wrap gap-2" aria-label="Categories">
-            <Link to="/tools" className="rounded-lg border border-ink-700 px-3 py-1.5 text-sm hover:bg-ink-850">
-              All tools
-            </Link>
-            {registry.categories().map((c) => (
-              <Link
-                key={c}
-                to={`/tools/category/${c}`}
-                className={`rounded-lg border px-3 py-1.5 text-sm capitalize ${
-                  c === category ? "border-accent-500 bg-accent-500/10 text-accent-400" : "border-ink-700 hover:bg-ink-850"
-                }`}
-              >
-                {c}
-              </Link>
-            ))}
-          </nav>
-        )}
-      </Hero>
+      <div className="rule-b">
+        <div className="mx-auto max-w-[76rem] px-6 pb-12 pt-14 lg:px-10">
+          <p className="t-label mb-7">
+            {category ? `${scoped.length} ${category} tools` : `${registry.tools.length} tools`}
+          </p>
+          <h1 className="t-title max-w-[18ch]">{copy?.title ?? "Every tool, running on your device"}</h1>
+          <p className="t-lead measure-wide mt-6">
+            {copy?.blurb ??
+              "Nothing here uploads your files. Pick a tool and it runs in this tab, or install the desktop app for whole folders and larger files."}
+          </p>
 
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
+          <div className="mt-10 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Search - try 'exif', 'gif', 'matrix'"
+              className="field max-w-sm"
+              aria-label="Search tools"
+            />
+            <nav className="t-data flex flex-wrap items-center gap-5" aria-label="Categories">
+              <Link
+                to="/tools"
+                className={!category ? "text-accent" : "text-ink-muted transition-colors hover:text-ink"}
+              >
+                all
+              </Link>
+              {registry.categories().map((c) => (
+                <Link
+                  key={c}
+                  to={`/tools/category/${c}`}
+                  className={c === category ? "text-accent" : "text-ink-muted transition-colors hover:text-ink"}
+                >
+                  {c}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-[76rem] px-6 py-14 lg:px-10">
         {shown.length === 0 ? (
-          <p className="text-ink-300">
-            Nothing matched "{query}".{" "}
-            <button type="button" onClick={() => setQuery("")} className="text-accent-400 hover:underline">
+          <p className="text-ink-muted">
+            Nothing matched &ldquo;{query}&rdquo;.{" "}
+            <button type="button" onClick={() => setQuery("")} className="link">
               Clear the search
             </button>
-            .
           </p>
-        ) : grouped && !query.trim() ? (
-          <div className="space-y-14">
-            {grouped.map((c) => (
+        ) : grouped ? (
+          <div className="space-y-20">
+            {registry.categories().map((c) => (
               <section key={c} id={c}>
-                <div className="mb-5 flex items-end justify-between gap-4">
-                  <div>
-                    <h2 className="text-xl font-bold capitalize tracking-tight">{c} tools</h2>
-                    <p className="mt-1 text-sm text-ink-400">{CATEGORY_COPY[c].blurb}</p>
-                  </div>
-                  <Link to={`/tools/category/${c}`} className="shrink-0 text-sm text-accent-400 hover:underline">
-                    Category page
-                  </Link>
+                <div className="rule-b-strong flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 pb-3">
+                  <h2 className="t-head capitalize">{c}</h2>
+                  <p className="measure text-[0.9375rem] text-ink-muted">{CATEGORY_COPY[c].blurb}</p>
                 </div>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-                  {registry.byCategory(c).map((t) => (
-                    <ToolCard key={t.id} tool={t} />
+                <div>
+                  {registry.byCategory(c).map((t, i) => (
+                    <ToolRow key={t.id} tool={t} index={i} />
                   ))}
                 </div>
               </section>
             ))}
           </div>
         ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-            {shown.map((t) => (
-              <ToolCard key={t.id} tool={t} />
+          <div>
+            {shown.map((t, i) => (
+              <ToolRow key={t.id} tool={t} index={i} />
             ))}
           </div>
         )}

@@ -1,61 +1,342 @@
 @import "tailwindcss";
 
 /*
- * One palette, defined once. The site is dark by default because the tools
- * display user images and video, and a dark chrome keeps the content the
- * brightest thing on screen.
+ * Toolbay's design system.
+ *
+ * The brief was "not AI slop", so the decisions below are deliberate rejections
+ * of the generated-template defaults:
+ *
+ *   - No cards. Hairline rules and whitespace do the dividing. A bordered,
+ *     rounded, slightly-tinted box around every piece of content is the single
+ *     clearest tell of a template.
+ *   - No shadows, no gradients, no glows. Depth comes from type size and space.
+ *   - Corners are square. One 2px radius exists, for form controls only.
+ *   - Light-first on warm paper. Dark is a true inversion of the same system,
+ *     not a second design.
+ *   - One accent, used sparingly: vermilion. It marks the live thing on the
+ *     page and warns. Everything else is ink on paper.
+ *
+ * Typeface is IBM Plex - Swiss-influenced, grid-built, and technical without
+ * being a terminal pastiche. Plex Mono carries every number: byte counts, EXIF
+ * values, matrices, timecodes. Self-hosted, because the site has to work with
+ * the network off and the CSP admits no third-party origin.
  */
-@theme {
-  --color-ink-950: #07090c;
-  --color-ink-900: #0b0f14;
-  --color-ink-850: #10151c;
-  --color-ink-800: #151b24;
-  --color-ink-700: #1e2733;
-  --color-ink-600: #2a3542;
-  --color-ink-400: #5b6b7d;
-  --color-ink-300: #8798a8;
-  --color-ink-200: #b6c2cd;
-  --color-ink-100: #dde4ea;
 
-  --color-accent-400: #5eead4;
-  --color-accent-500: #2dd4bf;
-  --color-accent-600: #14b8a6;
+@font-face {
+  font-family: "Plex Sans";
+  src: url("/fonts/plex-sans-latin.woff2") format("woff2");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --color-violet-soft: #a78bfa;
-  --color-amber-soft: #fbbf24;
-  --color-sky-soft: #38bdf8;
-  --color-emerald-soft: #34d399;
+@font-face {
+  font-family: "Plex Mono";
+  src: url("/fonts/plex-mono-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
 
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+:root {
+  /* Warm paper rather than #fff: pure white under a dark headline reads as
+     unfinished, and the warmth is what makes it feel printed. */
+  --paper: #faf9f6;
+  --paper-sunk: #f2f0ea;
+  --paper-raised: #ffffff;
+
+  --ink: #16150f;
+  --ink-muted: #6a665c;
+  --ink-faint: #94908a;
+
+  --rule: #e2ded3;
+  --rule-strong: #16150f;
+
+  --accent: #c0391a;
+  --accent-sunk: #f7ece8;
+  --on-accent: #faf9f6;
+
+  --focus: #16150f;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #121210;
+    --paper-sunk: #1a1a17;
+    --paper-raised: #1e1e1a;
+
+    --ink: #eceae3;
+    --ink-muted: #9b968c;
+    --ink-faint: #6e6a62;
+
+    --rule: #2c2b26;
+    --rule-strong: #eceae3;
+
+    --accent: #e9643c;
+    --accent-sunk: #2a1a13;
+    --on-accent: #121210;
+
+    --focus: #e9643c;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-paper-sunk: var(--paper-sunk);
+  --color-paper-raised: var(--paper-raised);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-ink-faint: var(--ink-faint);
+  --color-rule: var(--rule);
+  --color-rule-strong: var(--rule-strong);
+  --color-accent: var(--accent);
+  --color-accent-sunk: var(--accent-sunk);
+  --color-on-accent: var(--on-accent);
+
+  --font-sans: "Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 html {
-  color-scheme: dark;
-  scroll-behavior: smooth;
+  color-scheme: light dark;
+  -webkit-text-size-adjust: 100%;
 }
 
 body {
-  background: var(--color-ink-900);
-  color: var(--color-ink-100);
+  background: var(--paper);
+  color: var(--ink);
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.6;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "kern" 1;
 }
 
-/* A faint grid, so large empty areas do not read as a loading failure. */
-.bg-grid {
-  background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
-  background-size: 48px 48px;
+/* ------------------------------------------------------------------ type */
+
+/*
+ * An editorial scale: large steps, tight tracking as size grows, leading that
+ * tightens with it. Set here rather than as a pile of utilities on every
+ * heading, so the hierarchy is defined in one place and cannot drift.
+ */
+.t-display {
+  font-size: clamp(2.5rem, 6.5vw, 5rem);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  text-wrap: balance;
 }
 
-/* Focus rings matter more than usual here: the tools are keyboard-driven. */
+.t-title {
+  font-size: clamp(1.875rem, 3.6vw, 2.875rem);
+  line-height: 1.04;
+  letter-spacing: -0.028em;
+  font-weight: 600;
+  text-wrap: balance;
+}
+
+.t-head {
+  font-size: 1.375rem;
+  line-height: 1.22;
+  letter-spacing: -0.018em;
+  font-weight: 600;
+}
+
+.t-lead {
+  font-size: 1.1875rem;
+  line-height: 1.55;
+  letter-spacing: -0.006em;
+  color: var(--ink-muted);
+  text-wrap: pretty;
+}
+
+/* Section markers. Small, spaced, uppercase - the Swiss label device. */
+.t-label {
+  font-size: 0.6875rem;
+  line-height: 1;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  color: var(--ink-faint);
+  font-family: var(--font-mono);
+}
+
+/* Every number on the site: byte counts, coordinates, matrices, timecodes. */
+.t-data {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Measure. Prose beyond ~70 characters is harder to read, whatever the width
+   of the window. */
+.measure {
+  max-width: 34rem;
+}
+.measure-wide {
+  max-width: 44rem;
+}
+
+/* ----------------------------------------------------------------- rules */
+
+/* The hairline is the primary structural device, in place of borders+radius. */
+.rule-t {
+  border-top: 1px solid var(--rule);
+}
+.rule-b {
+  border-bottom: 1px solid var(--rule);
+}
+
+/* A heavier rule marks a major section break, as a printed page would. */
+.rule-b-strong {
+  border-bottom: 2px solid var(--rule-strong);
+}
+
+/* ---------------------------------------------------------------- controls */
+
+/*
+ * Controls are the one place with any radius, and it is 2px - enough to read
+ * as interactive, not enough to read as a pill.
+ */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 2px;
+  padding: 0.6875rem 1.125rem;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: -0.005em;
+  transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+  cursor: pointer;
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: var(--paper);
+  border: 1px solid var(--ink);
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--on-accent);
+}
+.btn-primary:disabled {
+  background: var(--paper-sunk);
+  border-color: var(--rule);
+  color: var(--ink-faint);
+  cursor: not-allowed;
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--rule);
+}
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.field {
+  width: 100%;
+  background: var(--paper-raised);
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  padding: 0.5625rem 0.75rem;
+  font-size: 0.9375rem;
+  color: var(--ink);
+  transition: border-color 120ms ease;
+}
+.field:hover {
+  border-color: var(--ink-faint);
+}
+.field:focus {
+  border-color: var(--ink);
+  outline: none;
+}
+
+/* An underlined link, the way a document does it. */
+.link {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule);
+  text-underline-offset: 0.22em;
+  text-decoration-thickness: 1px;
+  transition: text-decoration-color 120ms ease, color 120ms ease;
+}
+.link:hover {
+  color: var(--accent);
+  text-decoration-color: var(--accent);
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-accent-500);
+  outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 1px;
+}
+
+/* ------------------------------------------------------------------ range */
+
+/*
+ * Quality sliders are the primary control on half the tools, so they are drawn
+ * rather than left to the browser - the default is unreadable on paper and
+ * inconsistent across engines.
+ */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 1px;
+  background: var(--rule-strong);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -0.4375rem;
+  height: 0.9375rem;
+  width: 0.9375rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 0;
+}
+input[type="range"]::-moz-range-track {
+  height: 1px;
+  background: var(--rule-strong);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 0.9375rem;
+  width: 0.9375rem;
+  background: var(--accent);
+  border: none;
+  border-radius: 0;
+}
+input[type="range"]:disabled::-webkit-slider-thumb {
+  background: var(--ink-faint);
+}
+
+input[type="checkbox"] {
+  accent-color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ misc */
+
+::selection {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+details > summary {
+  list-style: none;
+}
+details > summary::-webkit-details-marker {
+  display: none;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -66,42 +347,4 @@ body {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-/* Range inputs are the primary control on half the tools, so they get styled
-   rather than left to the browser default, which is unusable on dark. */
-input[type="range"] {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 1.25rem;
-  background: transparent;
-  cursor: pointer;
-}
-input[type="range"]::-webkit-slider-runnable-track {
-  height: 0.3rem;
-  border-radius: 999px;
-  background: var(--color-ink-700);
-}
-input[type="range"]::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  margin-top: -0.35rem;
-  height: 1rem;
-  width: 1rem;
-  border-radius: 999px;
-  background: var(--color-accent-500);
-  border: 2px solid var(--color-ink-900);
-  box-shadow: 0 0 0 1px var(--color-accent-600);
-}
-input[type="range"]::-moz-range-track {
-  height: 0.3rem;
-  border-radius: 999px;
-  background: var(--color-ink-700);
-}
-input[type="range"]::-moz-range-thumb {
-  height: 1rem;
-  width: 1rem;
-  border: 2px solid var(--color-ink-900);
-  border-radius: 999px;
-  background: var(--color-accent-500);
 }

@@ -1,33 +1,17 @@
 import { Link } from "react-router-dom";
-import { ArrowRight, ShieldCheck, WifiOff, Zap, Github, Download, Bot } from "lucide-react";
 import { BRAND, catalogLd, softwareApplicationLd } from "@toolbay/toolkit";
 import { registry } from "@toolbay/engines";
-import { Hero } from "../components/Layout.tsx";
-import { ToolCard } from "../components/ToolCard.tsx";
+import { ToolRow } from "../components/ToolCard.tsx";
 import { PlatformDownload } from "../components/PlatformDownload.tsx";
 import { useSeo } from "../lib/seo.ts";
 
-const PILLARS = [
-  {
-    icon: ShieldCheck,
-    title: "Your files never leave",
-    body: "There is no server to send them to. Every tool runs in your browser with WebAssembly and Canvas. Open the network tab and watch - nothing goes out.",
-  },
-  {
-    icon: WifiOff,
-    title: "Works with the wifi off",
-    body: "Load the page once and the tools keep working offline. The desktop app never needs a connection at all.",
-  },
-  {
-    icon: Zap,
-    title: "No queue, no limits",
-    body: "No upload wait, no daily cap, no watermark, no account. The only limit is your own machine.",
-  },
-  {
-    icon: Bot,
-    title: "Agents that ask first",
-    body: "Describe the outcome and an agent works out the steps, asks about anything ambiguous, and shows you the plan before touching a file.",
-  },
+const FEATURED = [
+  "image-compress",
+  "image-strip-metadata",
+  "video-trim",
+  "video-to-gif",
+  "image-convert",
+  "math-evaluate",
 ];
 
 export function Home() {
@@ -43,135 +27,152 @@ export function Home() {
     ld: [softwareApplicationLd(), catalogLd(registry)],
   });
 
-  const featured = [
-    "image-compress", "image-strip-metadata", "video-trim", "video-to-gif",
-    "image-convert", "math-evaluate", "image-favicon", "video-compress",
-  ]
-    .map((id) => registry.get(id))
-    .filter((t): t is NonNullable<typeof t> => !!t);
+  const featured = FEATURED.map((id) => registry.get(id)).filter((t): t is NonNullable<typeof t> => !!t);
 
   return (
     <>
-      <Hero eyebrow={`${registry.tools.length} tools, zero uploads`} title={BRAND.tagline}>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-ink-300">
-          Compress, convert, resize, trim and redact - all of it on your own device. Use it in a
-          browser tab, or install the desktop app for whole folders and files too big for a tab.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <Link
-            to="/tools"
-            className="inline-flex items-center gap-2 rounded-xl bg-accent-500 px-5 py-3 font-semibold text-ink-950 transition-colors hover:bg-accent-400"
-          >
-            Browse all {registry.tools.length} tools
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Link>
-          <PlatformDownload />
-          <a
-            href={BRAND.repoUrl}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="inline-flex items-center gap-2 rounded-xl border border-ink-700 px-5 py-3 text-ink-200 transition-colors hover:border-ink-600 hover:text-ink-100"
-          >
-            <Github className="h-4 w-4" aria-hidden />
-            Source
-          </a>
-        </div>
-      </Hero>
+      {/* Opening statement. The claim is the headline, because the claim is the
+          entire reason to use this over the established alternatives. */}
+      <section className="rule-b">
+        <div className="mx-auto max-w-[76rem] px-6 pb-20 pt-16 sm:pt-28 lg:px-10">
+          <p className="t-label mb-8">{registry.tools.length} tools &nbsp;/&nbsp; zero uploads</p>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {PILLARS.map((p) => (
-            <div key={p.title} className="rounded-xl border border-ink-800 bg-ink-850/50 p-5">
-              <p.icon className="h-6 w-6 text-accent-500" aria-hidden />
-              <h2 className="mt-4 font-semibold">{p.title}</h2>
-              <p className="mt-2 text-sm leading-relaxed text-ink-300">{p.body}</p>
+          <h1 className="t-display max-w-[13ch]">
+            Your files never leave this tab.
+          </h1>
+
+          <p className="t-lead measure-wide mt-9">
+            Compress, convert, resize, trim and redact &mdash; image, video and maths tools that
+            run entirely on your own machine. No server, no account, no watermark, no file size
+            limit.
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center gap-3">
+            <Link to="/tools" className="btn btn-primary">
+              Browse the tools
+            </Link>
+            <PlatformDownload />
+          </div>
+        </div>
+      </section>
+
+      {/* The argument, as a ruled table rather than a row of icon cards. Each
+          row is a claim paired with how to check it - the honesty is the pitch. */}
+      <section className="mx-auto max-w-[76rem] px-6 py-20 lg:px-10">
+        <h2 className="t-label">Why it is different</h2>
+
+        <dl className="mt-10">
+          {[
+            {
+              claim: "There is no server to upload to",
+              detail:
+                "Every tool runs in your browser using WebAssembly and Canvas. Open your Network tab while a tool runs - your file appears in no request.",
+            },
+            {
+              claim: "It keeps working with the wifi off",
+              detail:
+                "Load the page once and the tools still run. That is the proof the processing was never happening somewhere else.",
+            },
+            {
+              claim: "No queue, no cap, no watermark",
+              detail:
+                "No upload wait, no daily limit, no account, nothing stamped on your output. The only ceiling is your own machine.",
+            },
+            {
+              claim: "Agents that ask before they act",
+              detail:
+                "Describe the outcome; an agent picks the tools, asks about anything it cannot safely guess, and shows you the plan before touching a file.",
+            },
+          ].map((row) => (
+            <div
+              key={row.claim}
+              className="rule-b grid gap-x-10 gap-y-2 py-7 first:border-t first:border-rule md:grid-cols-[22rem_1fr]"
+            >
+              <dt className="t-head">{row.claim}</dt>
+              <dd className="measure-wide text-ink-muted">{row.detail}</dd>
             </div>
           ))}
-        </div>
+        </dl>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <div>
-            <h2 className="text-2xl font-bold tracking-tight">Popular tools</h2>
-            <p className="mt-1.5 text-sm text-ink-300">Each one has its own page, and each one runs locally.</p>
-          </div>
-          <Link to="/tools" className="shrink-0 text-sm text-accent-400 hover:underline">
-            All {registry.tools.length} tools
+      {/* Tool index. A list, so 27 names are scannable in one screen. */}
+      <section className="mx-auto max-w-[76rem] px-6 pb-20 lg:px-10">
+        <div className="rule-b-strong flex items-baseline justify-between gap-6 pb-4">
+          <h2 className="t-title">Popular tools</h2>
+          <Link to="/tools" className="link shrink-0 text-[0.9375rem]">
+            All {registry.tools.length}
           </Link>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {featured.map((t) => (
-            <ToolCard key={t.id} tool={t} />
+
+        <div>
+          {featured.map((t, i) => (
+            <ToolRow key={t.id} tool={t} index={i} />
           ))}
         </div>
       </section>
 
-      <section className="border-y border-ink-800 bg-ink-950/50">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-16 sm:px-6 lg:grid-cols-2">
+      {/* The agent feature, shown as an actual transcript rather than described.
+          Showing the clarifying question is the whole point of the feature. */}
+      <section className="rule-t rule-b bg-paper-sunk">
+        <div className="mx-auto grid max-w-[76rem] gap-14 px-6 py-20 lg:grid-cols-[1fr_1.1fr] lg:px-10">
           <div>
-            <p className="inline-flex items-center gap-1.5 rounded-full border border-violet-soft/30 bg-violet-soft/5 px-3 py-1 text-xs font-medium text-violet-soft">
-              <Bot className="h-3.5 w-3.5" aria-hidden />
-              Four specialist agents
+            <h2 className="t-label">Agents</h2>
+            <p className="t-title mt-6 max-w-[14ch]">Say what you want. It asks what it needs.</p>
+            <p className="measure mt-6 text-ink-muted">
+              Four specialists. Scout routes, Pixel handles images, Reel handles video, Axiom
+              handles maths. One question at a time, never more than four, and the full plan
+              before anything runs.
             </p>
-            <h2 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">
-              Say what you want. It asks what it needs.
-            </h2>
-            <p className="mt-4 leading-relaxed text-ink-300">
-              Ask for "these photos stripped of GPS and resized to 1600px" and an agent picks the
-              tools, chains them in order, and asks you about the one detail it cannot safely guess.
-              You see the full plan before anything runs.
+            <p className="measure mt-4 text-[0.9375rem] text-ink-muted">
+              It works with no API key, planning on your device with built-in rules. Add an
+              Anthropic key and Claude plans instead &mdash; your request text and filenames are
+              sent, never your file contents.
             </p>
-            <p className="mt-4 text-sm leading-relaxed text-ink-400">
-              It works without an API key, using rules that run on your device. Add a key and
-              Claude plans instead, which handles vaguer requests - your file contents are still
-              never sent anywhere.
-            </p>
-            <Link
-              to="/agents"
-              className="mt-6 inline-flex items-center gap-2 rounded-xl border border-ink-700 px-5 py-3 font-medium transition-colors hover:border-ink-600 hover:bg-ink-850"
-            >
+            <Link to="/agents" className="btn btn-ghost mt-8">
               Try the agents
-              <ArrowRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
-          <div className="rounded-xl border border-ink-800 bg-ink-900 p-5 font-mono text-sm">
-            <p className="text-ink-400">you</p>
-            <p className="mt-1 text-ink-100">make these 40 photos safe to post publicly</p>
-            <p className="mt-4 text-amber-soft">Pixel</p>
-            <p className="mt-1 text-ink-200">
+
+          <div className="t-data bg-paper-raised rule-t rule-b p-7 leading-[1.9] sm:border sm:border-rule">
+            <p className="text-ink-faint">you</p>
+            <p className="mt-1 text-ink">make these 40 photos safe to post publicly</p>
+
+            <p className="mt-6 text-accent">Pixel</p>
+            <p className="mt-1 text-ink">
               Two things matter here: the GPS tags, and the embedded thumbnails. Do you also want
               them resized, or keep full resolution?
             </p>
-            <div className="mt-3 flex flex-wrap gap-2 text-xs">
-              <span className="rounded border border-accent-500 bg-accent-500/15 px-2 py-1 text-accent-400">Resize to 1600px</span>
-              <span className="rounded border border-ink-700 px-2 py-1 text-ink-300">Keep full size</span>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <span className="border border-accent px-2.5 py-1 text-accent">Resize to 1600px</span>
+              <span className="border border-rule px-2.5 py-1 text-ink-muted">Keep full size</span>
             </div>
-            <p className="mt-4 text-amber-soft">Pixel</p>
-            <p className="mt-1 text-ink-200">
-              Plan: remove metadata from 40 images, then cap width at 1600px. Run it?
+
+            <p className="mt-6 text-accent">Pixel</p>
+            <p className="mt-1 text-ink">
+              Plan: strip metadata from 40 images, then cap width at 1600px.
             </p>
           </div>
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <div className="rounded-2xl border border-ink-800 bg-grid p-8 text-center sm:p-12">
-          <Download className="mx-auto h-8 w-8 text-accent-500" aria-hidden />
-          <h2 className="mt-4 text-2xl font-bold tracking-tight">Get it as a desktop app</h2>
-          <p className="mx-auto mt-3 max-w-xl leading-relaxed text-ink-300">
-            Same tools, plus whole-folder processing, native speed on video, and files bigger than a
-            browser tab can hold. Around 10 MB, and it never phones home.
-          </p>
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <PlatformDownload />
-            <Link to="/download" className="rounded-xl border border-ink-700 px-5 py-3 text-ink-200 hover:bg-ink-850">
+      {/* Download. A statement and two links, not a boxed call-to-action band. */}
+      <section className="mx-auto max-w-[76rem] px-6 py-24 lg:px-10">
+        <div className="grid gap-10 md:grid-cols-[1fr_auto] md:items-end">
+          <div>
+            <h2 className="t-title max-w-[18ch]">Or run it as a desktop app</h2>
+            <p className="measure-wide mt-6 text-ink-muted">
+              The same {registry.tools.length} tools, plus whole-folder processing, native-speed
+              video, and no browser memory ceiling. Around 10&nbsp;MB. It never phones home.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <PlatformDownload variant="primary" />
+            <Link to="/download" className="btn btn-ghost">
               All platforms
             </Link>
           </div>
         </div>
       </section>
-
     </>
   );
 }

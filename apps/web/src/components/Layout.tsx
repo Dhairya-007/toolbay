@@ -1,14 +1,32 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { Github, Download, Sparkles, Menu, X, ShieldCheck } from "lucide-react";
 import { useEffect, useState } from "react";
 import { BRAND } from "@toolbay/toolkit";
 
 const NAV = [
   { to: "/tools", label: "Tools" },
-  { to: "/agents", label: "AI Agents" },
+  { to: "/agents", label: "Agents" },
   { to: "/download", label: "Download" },
   { to: "/privacy", label: "Privacy" },
 ];
+
+/**
+ * The wordmark.
+ *
+ * Drawn rather than set in the body face: a logo that is just the product name
+ * in the same font as the navigation beside it reads as a placeholder. The
+ * square and the gap give it a mark without adding an icon.
+ */
+function Wordmark() {
+  return (
+    <span className="flex items-baseline gap-[0.4rem]">
+      <span
+        aria-hidden
+        className="relative top-[-0.08em] inline-block h-[0.62em] w-[0.62em] bg-accent"
+      />
+      <span className="text-[1.0625rem] font-semibold tracking-[-0.03em]">{BRAND.name}</span>
+    </span>
+  );
+}
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [open, setOpen] = useState(false);
@@ -16,80 +34,75 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setOpen(false);
-    // Client-side navigation does not reset scroll by itself.
     window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
   }, [pathname]);
 
   return (
-    <div className="min-h-screen flex flex-col">
+    <div className="flex min-h-screen flex-col">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-3 focus:left-3 focus:rounded-lg focus:bg-accent-500 focus:px-4 focus:py-2 focus:text-ink-950 focus:font-semibold"
+        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:bg-ink focus:px-4 focus:py-2 focus:text-paper"
       >
         Skip to content
       </a>
 
-      <header className="sticky top-0 z-40 border-b border-ink-800 bg-ink-900/85 backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-2.5 font-semibold tracking-tight">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-accent-500 text-ink-950">
-              <ShieldCheck className="h-5 w-5" strokeWidth={2.4} aria-hidden />
-            </span>
-            <span className="text-[1.05rem]">{BRAND.name}</span>
+      <header className="rule-b sticky top-0 z-40 bg-paper/92 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[76rem] items-center gap-8 px-6 py-4 lg:px-10">
+          <Link to="/" aria-label={`${BRAND.name} home`}>
+            <Wordmark />
           </Link>
 
-          <nav className="ml-6 hidden items-center gap-1 md:flex" aria-label="Main">
+          <nav className="hidden items-center gap-7 md:flex" aria-label="Main">
             {NAV.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 className={({ isActive }) =>
-                  `rounded-lg px-3 py-1.5 text-sm transition-colors ${
-                    isActive ? "bg-ink-800 text-ink-100" : "text-ink-300 hover:bg-ink-850 hover:text-ink-100"
+                  `text-[0.9375rem] transition-colors ${
+                    isActive ? "text-ink" : "text-ink-muted hover:text-ink"
                   }`
                 }
               >
-                {item.label}
+                {({ isActive }) => (
+                  <span className="relative">
+                    {item.label}
+                    {isActive && <span className="absolute -bottom-[3px] left-0 h-px w-full bg-accent" />}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
 
-          <div className="ml-auto flex items-center gap-2">
+          <div className="ml-auto flex items-center gap-5">
             <a
               href={BRAND.repoUrl}
               target="_blank"
               rel="noreferrer noopener"
-              className="hidden items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-sm text-ink-200 transition-colors hover:border-ink-600 hover:text-ink-100 sm:flex"
+              className="hidden text-[0.9375rem] text-ink-muted transition-colors hover:text-ink sm:block"
             >
-              <Github className="h-4 w-4" aria-hidden />
-              Star on GitHub
+              GitHub
             </a>
-            <Link
-              to="/download"
-              className="hidden items-center gap-1.5 rounded-lg bg-accent-500 px-3 py-1.5 text-sm font-semibold text-ink-950 transition-colors hover:bg-accent-400 sm:flex"
-            >
-              <Download className="h-4 w-4" aria-hidden />
+            <Link to="/download" className="btn btn-primary hidden sm:inline-flex">
               Get the app
             </Link>
             <button
               type="button"
               onClick={() => setOpen((v) => !v)}
-              className="rounded-lg border border-ink-700 p-2 text-ink-200 md:hidden"
-              aria-label={open ? "Close menu" : "Open menu"}
+              className="text-[0.9375rem] text-ink-muted md:hidden"
               aria-expanded={open}
             >
-              {open ? <X className="h-5 w-5" aria-hidden /> : <Menu className="h-5 w-5" aria-hidden />}
+              {open ? "Close" : "Menu"}
             </button>
           </div>
         </div>
 
         {open && (
-          <nav className="border-t border-ink-800 px-4 py-2 md:hidden" aria-label="Mobile">
-            {[...NAV, { to: "/download", label: "Download the app" }].map((item) => (
+          <nav className="rule-t md:hidden" aria-label="Mobile">
+            {NAV.map((item) => (
               <NavLink
-                key={item.to + item.label}
+                key={item.to}
                 to={item.to}
-                className="block rounded-lg px-3 py-2.5 text-sm text-ink-200 hover:bg-ink-850"
+                className="rule-b block px-6 py-3.5 text-[0.9375rem] last:border-b-0"
               >
                 {item.label}
               </NavLink>
@@ -102,68 +115,119 @@ export function Layout({ children }: { children: React.ReactNode }) {
         {children}
       </main>
 
-      <footer className="mt-20 border-t border-ink-800 bg-ink-950/60">
-        <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-4">
-          <div className="md:col-span-2">
-            <div className="flex items-center gap-2 font-semibold">
-              <ShieldCheck className="h-5 w-5 text-accent-500" aria-hidden />
-              {BRAND.name}
+      <footer className="rule-t mt-32">
+        <div className="mx-auto max-w-[76rem] px-6 py-14 lg:px-10">
+          <div className="grid gap-10 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
+            <div>
+              <Wordmark />
+              <p className="measure mt-4 text-[0.9375rem] leading-relaxed text-ink-muted">
+                {BRAND.tagline}. Free and open source, and built so your files never reach a
+                server &mdash; because there isn&rsquo;t one.
+              </p>
             </div>
-            <p className="mt-3 max-w-sm text-sm leading-relaxed text-ink-300">
-              {BRAND.tagline}. Free, open source, and built so that your files never
-              reach a server - because there isn't one.
-            </p>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-ink-100">Tools</h2>
-            <ul className="mt-3 space-y-2 text-sm text-ink-300">
-              <li><Link className="hover:text-accent-400" to="/tools/category/image">Image tools</Link></li>
-              <li><Link className="hover:text-accent-400" to="/tools/category/video">Video tools</Link></li>
-              <li><Link className="hover:text-accent-400" to="/tools/category/math">Maths tools</Link></li>
-              <li><Link className="hover:text-accent-400" to="/tools">All tools</Link></li>
-            </ul>
-          </div>
-          <div>
-            <h2 className="text-sm font-semibold text-ink-100">Project</h2>
-            <ul className="mt-3 space-y-2 text-sm text-ink-300">
-              <li>
-                <a className="hover:text-accent-400" href={BRAND.repoUrl} target="_blank" rel="noreferrer noopener">
-                  Source code
+
+            <FooterColumn
+              title="Tools"
+              links={[
+                { to: "/tools/category/image", label: "Image" },
+                { to: "/tools/category/video", label: "Video" },
+                { to: "/tools/category/math", label: "Maths" },
+                { to: "/tools", label: "All 27" },
+              ]}
+            />
+            <FooterColumn
+              title="Project"
+              links={[
+                { to: "/agents", label: "Agents" },
+                { to: "/privacy", label: "Privacy" },
+                { to: "/download", label: "Download" },
+              ]}
+              external={[
+                { href: BRAND.repoUrl, label: "Source" },
+                { href: `${BRAND.repoUrl}/issues`, label: "Report a bug" },
+              ]}
+            />
+            <div>
+              <h2 className="t-label">Licence</h2>
+              <p className="mt-4 text-[0.9375rem] text-ink-muted">
+                {BRAND.license}, by{" "}
+                <a
+                  className="link"
+                  href={`https://github.com/${BRAND.author}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                >
+                  {BRAND.author}
                 </a>
-              </li>
-              <li><Link className="hover:text-accent-400" to="/agents">AI agents</Link></li>
-              <li><Link className="hover:text-accent-400" to="/privacy">Privacy</Link></li>
-              <li>
-                <a className="hover:text-accent-400" href={`${BRAND.repoUrl}/issues`} target="_blank" rel="noreferrer noopener">
-                  Report a bug
-                </a>
-              </li>
-            </ul>
+              </p>
+            </div>
           </div>
-        </div>
-        <div className="border-t border-ink-800 px-4 py-5 text-center text-xs text-ink-400 sm:px-6">
-          {BRAND.license} licensed. Built by{" "}
-          <a className="text-ink-200 hover:text-accent-400" href={`https://github.com/${BRAND.author}`} target="_blank" rel="noreferrer noopener">
-            {BRAND.author}
-          </a>
-          .
         </div>
       </footer>
     </div>
   );
 }
 
-export function Hero({ eyebrow, title, children }: { eyebrow?: string; title: string; children?: React.ReactNode }) {
+function FooterColumn({
+  title,
+  links,
+  external = [],
+}: {
+  title: string;
+  links: Array<{ to: string; label: string }>;
+  external?: Array<{ href: string; label: string }>;
+}) {
   return (
-    <div className="border-b border-ink-800 bg-grid">
-      <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20">
-        {eyebrow && (
-          <p className="mb-3 inline-flex items-center gap-1.5 rounded-full border border-accent-600/40 bg-accent-600/10 px-3 py-1 text-xs font-medium text-accent-400">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            {eyebrow}
-          </p>
-        )}
-        <h1 className="max-w-3xl text-balance text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
+    <div>
+      <h2 className="t-label">{title}</h2>
+      <ul className="mt-4 space-y-2 text-[0.9375rem]">
+        {links.map((l) => (
+          <li key={l.to}>
+            <Link className="text-ink-muted transition-colors hover:text-accent" to={l.to}>
+              {l.label}
+            </Link>
+          </li>
+        ))}
+        {external.map((l) => (
+          <li key={l.href}>
+            <a
+              className="text-ink-muted transition-colors hover:text-accent"
+              href={l.href}
+              target="_blank"
+              rel="noreferrer noopener"
+            >
+              {l.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/**
+ * The page opener.
+ *
+ * `index` is the Swiss device that replaces the pill badge: a small numbered or
+ * labelled marker sitting above a large title, on its own baseline.
+ */
+export function Hero({
+  index,
+  title,
+  lead,
+  children,
+}: {
+  index?: string;
+  title: string;
+  lead?: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div className="rule-b">
+      <div className="mx-auto max-w-[76rem] px-6 pb-16 pt-14 sm:pt-20 lg:px-10">
+        {index && <p className="t-label mb-7">{index}</p>}
+        <h1 className="t-display max-w-[16ch]">{title}</h1>
+        {lead && <p className="t-lead measure-wide mt-7">{lead}</p>}
         {children}
       </div>
     </div>

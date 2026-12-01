@@ -14,7 +14,7 @@ first paint is the product. Guard it.
 |---|---|---|
 | `react` | 85 KB | The framework floor. |
 | `index` | 75 KB | App code. Growth here is usually a stray import. |
-| `icons` | 10 KB | **Was 780 KB raw** until the namespace import was replaced with an explicit map in `apps/web/src/lib/icons.ts`. Keep it explicit. |
+| fonts | 50 KB | IBM Plex Sans + Mono, Latin subset only, self-hosted. Adding a weight or a subset is the easiest way to double this. |
 | `agent-model` | 50 KB | Anthropic SDK + zod. Lazy, not in the entry chunk. |
 | `ffmpeg` | 5 KB | The loader only. The 32 MB core is fetched on demand. |
 | CSS | 10 KB | Tailwind, already purged. |
@@ -22,7 +22,8 @@ first paint is the product. Guard it.
 ## The two traps that have already bitten this repo
 
 1. **Namespace imports kill tree-shaking.** `import * as X` with a computed key
-   cannot be shaken, so the whole library ships. This cost 780 KB once.
+   cannot be shaken, so the whole library ships. An icon library cost 780 KB
+   this way before the redesign removed icons altogether.
 2. **Anything heavy must stay out of the entry chunk.** ffmpeg and the Anthropic
    SDK are both dynamically imported and split in `vite.config.ts`. A static
    import anywhere pulls them into the critical path.

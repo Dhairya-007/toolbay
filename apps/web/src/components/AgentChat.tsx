@@ -1,8 +1,5 @@
 import { useCallback, useRef, useState } from "react";
 import {
-  Send, Loader2, CheckCircle2, AlertTriangle, KeyRound, Sparkles, CornerDownLeft, Paperclip, X, Play, RotateCcw, WifiOff,
-} from "lucide-react";
-import {
   AGENT_LIST, AGENTS, confirm as confirmPlan, getStoredKey, initialSession, reset, storeKey, submit,
   answer as answerQuestion, type SessionState,
 } from "@toolbay/agent";
@@ -10,13 +7,6 @@ import { registry } from "@toolbay/engines";
 import type { InputFile } from "@toolbay/toolkit";
 import { humanBytes, toInputFiles } from "../lib/files.ts";
 import { ResultPanel } from "./ResultPanel.tsx";
-
-const ACCENT: Record<string, string> = {
-  violet: "text-violet-soft border-violet-soft/30 bg-violet-soft/5",
-  amber: "text-amber-soft border-amber-soft/30 bg-amber-soft/5",
-  sky: "text-sky-soft border-sky-soft/30 bg-sky-soft/5",
-  emerald: "text-emerald-soft border-emerald-soft/30 bg-emerald-soft/5",
-};
 
 export function AgentChat() {
   const [session, setSession] = useState<SessionState>(initialSession);
@@ -66,30 +56,28 @@ export function AgentChat() {
   const activeAgent = session.agentId ? AGENTS[session.agentId] : null;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
-      <div className="space-y-5">
-        {/* Transcript */}
+    <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[minmax(0,1fr)_18rem]">
+      <div>
         {session.transcript.length === 0 ? (
-          <div className="rounded-xl border border-ink-800 bg-ink-850/50 p-6">
-            <h2 className="font-semibold">Tell an agent what you need</h2>
-            <p className="mt-1.5 text-sm leading-relaxed text-ink-300">
-              Describe the outcome in plain words and attach your files. The agent will ask about
-              anything genuinely ambiguous, show you the plan, and only touch your files once you
-              approve it.
-            </p>
-            <div className="mt-5 space-y-4">
+          <div>
+            <h2 className="t-label">Try asking for</h2>
+            <div className="mt-6">
               {AGENT_LIST.filter((a) => a.id !== "scout").map((a) => (
-                <div key={a.id}>
-                  <p className={`text-xs font-semibold uppercase tracking-wide ${ACCENT[a.accent]!.split(" ")[0]}`}>
-                    {a.name}
-                  </p>
-                  <ul className="mt-1.5 space-y-1.5">
+                <div
+                  key={a.id}
+                  className="rule-b grid gap-x-8 gap-y-3 py-6 first:border-t first:border-rule sm:grid-cols-[8rem_1fr]"
+                >
+                  <div>
+                    <p className="font-medium">{a.name}</p>
+                    <p className="t-data mt-0.5 text-ink-faint">{a.domains.join(", ") || "routing"}</p>
+                  </div>
+                  <ul className="space-y-2">
                     {a.examples.map((ex) => (
                       <li key={ex}>
                         <button
                           type="button"
                           onClick={() => setInput(ex)}
-                          className="text-left text-sm text-ink-300 underline decoration-ink-700 underline-offset-4 hover:text-accent-400 hover:decoration-accent-400"
+                          className="link text-left text-[0.9375rem]"
                         >
                           {ex}
                         </button>
@@ -101,36 +89,38 @@ export function AgentChat() {
             </div>
           </div>
         ) : (
-          <ol className="space-y-3">
+          <ol className="space-y-6">
             {session.transcript.map((entry, i) => {
               const agent = entry.author !== "user" && entry.author !== "system" ? AGENTS[entry.author] : null;
               return (
-                <li
-                  key={i}
-                  className={`rounded-xl border p-4 text-sm leading-relaxed ${
-                    entry.author === "user"
-                      ? "ml-auto max-w-[85%] border-ink-700 bg-ink-800"
-                      : entry.author === "system"
-                        ? "border-amber-500/30 bg-amber-500/5 text-amber-200"
-                        : `max-w-[90%] ${agent ? ACCENT[agent.accent] : "border-ink-800 bg-ink-850"}`
-                  }`}
-                >
-                  {agent && <p className="mb-1 text-xs font-semibold uppercase tracking-wide">{agent.name}</p>}
-                  <p className="whitespace-pre-wrap text-ink-100">{entry.text}</p>
+                <li key={i}>
+                  <p
+                    className={`t-data ${
+                      entry.author === "user"
+                        ? "text-ink-faint"
+                        : entry.author === "system"
+                          ? "text-accent"
+                          : "text-accent"
+                    }`}
+                  >
+                    {entry.author === "user" ? "you" : agent ? agent.name : "note"}
+                  </p>
+                  <p className="measure-wide mt-1.5 whitespace-pre-wrap leading-relaxed">{entry.text}</p>
                 </li>
               );
             })}
           </ol>
         )}
 
-        {/* Clarifying question */}
         {phase.kind === "clarifying" && (
-          <div className="rounded-xl border border-accent-600/35 bg-accent-600/5 p-5">
-            <p className="font-medium">{phase.question.prompt}</p>
+          <div className="mt-10 border-l-2 border-accent pl-5">
+            <p className="text-[1.0625rem] font-medium">{phase.question.prompt}</p>
             {phase.question.because && (
-              <p className="mt-1.5 text-xs leading-relaxed text-ink-300">{phase.question.because}</p>
+              <p className="measure mt-2 text-[0.875rem] leading-relaxed text-ink-muted">
+                {phase.question.because}
+              </p>
             )}
-            <div className="mt-4 flex flex-wrap gap-2">
+            <div className="mt-5 flex flex-wrap gap-2">
               {phase.question.options.map((o) => (
                 <button
                   key={o.value}
@@ -138,20 +128,15 @@ export function AgentChat() {
                   disabled={busy}
                   onClick={() => void reply(o.value)}
                   title={o.hint}
-                  className={`rounded-lg border px-3 py-2 text-sm transition-colors disabled:opacity-50 ${
-                    o.recommended
-                      ? "border-accent-500 bg-accent-500/15 text-accent-400"
-                      : "border-ink-700 hover:border-ink-600 hover:bg-ink-850"
-                  }`}
+                  className={`btn text-[0.875rem] ${o.recommended ? "btn-primary" : "btn-ghost"}`}
                 >
                   {o.label}
-                  {o.recommended && <span className="ml-1.5 text-[0.65rem] uppercase">suggested</span>}
                 </button>
               ))}
             </div>
             {phase.question.allowFreeText && (
               <form
-                className="mt-3 flex gap-2"
+                className="mt-3 flex max-w-md gap-2"
                 onSubmit={(e) => {
                   e.preventDefault();
                   const value = new FormData(e.currentTarget).get("free");
@@ -159,67 +144,52 @@ export function AgentChat() {
                   e.currentTarget.reset();
                 }}
               >
-                <input
-                  name="free"
-                  placeholder="Or type your own answer"
-                  className="flex-1 rounded-lg border border-ink-700 bg-ink-900 px-3 py-2 text-sm"
-                />
-                <button type="submit" disabled={busy} className="rounded-lg border border-ink-700 px-3 py-2 text-sm hover:bg-ink-850">
-                  <CornerDownLeft className="h-4 w-4" aria-hidden />
+                <input name="free" placeholder="Or type your own answer" className="field" />
+                <button type="submit" disabled={busy} className="btn btn-ghost shrink-0">
+                  Send
                 </button>
               </form>
             )}
-            <p className="mt-3 text-[0.7rem] text-ink-400">Question {phase.asked + 1} of at most 4.</p>
+            <p className="t-data mt-4 text-ink-faint">question {phase.asked + 1} of at most 4</p>
           </div>
         )}
 
-        {/* Plan review */}
         {phase.kind === "review" && (
-          <div className="rounded-xl border border-ink-700 bg-ink-850 p-5">
-            <div className="flex items-center gap-2">
-              <h2 className="font-semibold">Here is the plan</h2>
-              <span className="rounded-full border border-ink-700 px-2 py-0.5 text-[0.65rem] uppercase tracking-wide text-ink-400">
+          <div className="mt-10">
+            <div className="rule-b-strong flex flex-wrap items-baseline justify-between gap-4 pb-3">
+              <h2 className="t-head">The plan</h2>
+              <span className="t-data text-ink-faint">
                 {phase.plan.source === "model" ? "planned by Claude" : "planned offline"}
               </span>
             </div>
-            <ol className="mt-4 space-y-2">
+            <ol>
               {phase.plan.steps.map((s, i) => (
-                <li key={i} className="flex gap-3 rounded-lg border border-ink-800 bg-ink-900 p-3 text-sm">
-                  <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-ink-700 text-xs font-semibold">
-                    {i + 1}
-                  </span>
+                <li key={i} className="rule-b grid grid-cols-[2.5rem_1fr] gap-x-4 py-4">
+                  <span className="t-data text-ink-faint">{String(i + 1).padStart(2, "0")}</span>
                   <span>
-                    {s.describe}
-                    <span className="mt-0.5 block font-mono text-[0.7rem] text-ink-400">{s.toolId}</span>
+                    <span className="block">{s.describe}</span>
+                    <span className="t-data mt-0.5 block text-ink-faint">{s.toolId}</span>
                   </span>
                 </li>
               ))}
             </ol>
             {phase.plan.assumptions.length > 0 && (
-              <div className="mt-4">
-                <p className="text-xs font-semibold uppercase tracking-wide text-ink-400">What I assumed</p>
-                <ul className="mt-1.5 list-inside list-disc space-y-1 text-xs leading-relaxed text-ink-300">
+              <div className="mt-6">
+                <p className="t-label">What I assumed</p>
+                <ul className="mt-3 space-y-1.5">
                   {phase.plan.assumptions.map((a, i) => (
-                    <li key={i}>{a}</li>
+                    <li key={i} className="text-[0.875rem] leading-relaxed text-ink-muted">
+                      {a}
+                    </li>
                   ))}
                 </ul>
               </div>
             )}
-            <div className="mt-5 flex gap-2">
-              <button
-                type="button"
-                disabled={busy}
-                onClick={() => void execute()}
-                className="inline-flex items-center gap-2 rounded-lg bg-accent-500 px-4 py-2.5 font-semibold text-ink-950 hover:bg-accent-400 disabled:opacity-60"
-              >
-                <Play className="h-4 w-4" aria-hidden />
+            <div className="mt-7 flex flex-wrap gap-3">
+              <button type="button" disabled={busy} onClick={() => void execute()} className="btn btn-primary">
                 Run it
               </button>
-              <button
-                type="button"
-                onClick={() => setSession(reset(session))}
-                className="rounded-lg border border-ink-700 px-4 py-2.5 text-sm hover:bg-ink-900"
-              >
+              <button type="button" onClick={() => setSession(reset(session))} className="btn btn-ghost">
                 Change something
               </button>
             </div>
@@ -227,38 +197,34 @@ export function AgentChat() {
         )}
 
         {phase.kind === "running" && (
-          <div className="rounded-xl border border-ink-800 bg-ink-850 p-5">
-            <div className="flex items-center gap-2.5 text-sm">
-              <Loader2 className="h-4 w-4 animate-spin text-accent-400" aria-hidden />
-              Step {phase.stepIndex + 1} of {phase.plan.steps.length}
-              {phase.label && <span className="text-ink-300">- {phase.label}</span>}
-              <span className="ml-auto font-mono text-xs text-ink-400">{Math.round(phase.progress * 100)}%</span>
+          <div className="mt-10">
+            <div className="flex items-baseline justify-between">
+              <span className="t-data">
+                step {phase.stepIndex + 1} of {phase.plan.steps.length}
+                {phase.label ? ` - ${phase.label}` : ""}
+              </span>
+              <span className="t-data text-accent">{Math.round(phase.progress * 100)}%</span>
             </div>
-            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-ink-700">
-              <div className="h-full bg-accent-500 transition-[width]" style={{ width: `${Math.max(2, phase.progress * 100)}%` }} />
+            <div className="mt-2.5 h-px w-full bg-rule">
+              <div className="h-px bg-accent transition-[width]" style={{ width: `${Math.max(1, phase.progress * 100)}%` }} />
             </div>
           </div>
         )}
 
         {phase.kind === "done" && (
-          <div className="space-y-4">
+          <div className="mt-12 space-y-12">
             {phase.outcome.outcomes.map((o, i) => (
               <div key={i}>
                 {o.error ? (
-                  <div className="flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/5 p-4 text-sm">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden />
-                    <div>
-                      <p className="font-medium text-red-200">{o.toolName} failed</p>
-                      <p className="mt-1 text-red-200/80">{o.error}</p>
-                    </div>
+                  <div className="border-l-2 border-accent bg-accent-sunk px-5 py-4">
+                    <p className="font-medium">{o.toolName} failed</p>
+                    <p className="mt-1.5 text-[0.9375rem] text-ink-muted">{o.error}</p>
                   </div>
                 ) : (
                   o.result && (
                     <div>
-                      <p className="mb-2.5 flex items-center gap-2 text-xs uppercase tracking-wide text-ink-400">
-                        <CheckCircle2 className="h-3.5 w-3.5 text-accent-400" aria-hidden />
-                        Step {i + 1}: {o.toolName}
-                        <span className="font-mono normal-case">{Math.round(o.durationMs)}ms</span>
+                      <p className="t-label mb-4">
+                        step {i + 1} &middot; {o.toolName} &middot; {Math.round(o.durationMs)}ms
                       </p>
                       <ResultPanel result={o.result} />
                     </div>
@@ -272,51 +238,70 @@ export function AgentChat() {
                 setSession(initialSession());
                 setFiles([]);
               }}
-              className="inline-flex items-center gap-2 rounded-lg border border-ink-700 px-4 py-2 text-sm hover:bg-ink-850"
+              className="btn btn-ghost"
             >
-              <RotateCcw className="h-4 w-4" aria-hidden />
               Start over
             </button>
           </div>
         )}
 
         {phase.kind === "error" && (
-          <div className="flex items-start gap-2.5 rounded-xl border border-red-500/35 bg-red-500/5 p-4 text-sm">
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-red-400" aria-hidden />
-            <p className="text-red-200">{phase.message}</p>
+          <div className="mt-10 border-l-2 border-accent bg-accent-sunk px-5 py-4">
+            <p className="text-[0.9375rem]">{phase.message}</p>
           </div>
         )}
 
-        {/* Composer */}
         {(phase.kind === "idle" || phase.kind === "done" || phase.kind === "error") && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
               void send();
             }}
-            className="rounded-xl border border-ink-700 bg-ink-850 p-3"
+            className="rule-t mt-12 pt-6"
           >
             {files.length > 0 && (
-              <ul className="mb-2.5 flex flex-wrap gap-1.5">
+              <ul className="mb-4">
                 {files.map((f, i) => (
-                  <li key={i} className="flex items-center gap-1.5 rounded-lg border border-ink-700 bg-ink-900 px-2 py-1 text-xs">
-                    <span className="max-w-[12rem] truncate">{f.name}</span>
-                    <span className="font-mono text-ink-400">{humanBytes(f.bytes.byteLength)}</span>
-                    <button type="button" onClick={() => setFiles(files.filter((_, j) => j !== i))} aria-label={`Remove ${f.name}`}>
-                      <X className="h-3 w-3 text-ink-400 hover:text-ink-100" aria-hidden />
+                  <li key={i} className="rule-b flex items-baseline gap-4 py-2 first:border-t first:border-rule">
+                    <span className="truncate text-[0.875rem]">{f.name}</span>
+                    <span className="t-data ml-auto shrink-0 text-ink-faint">
+                      {humanBytes(f.bytes.byteLength)}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setFiles(files.filter((_, j) => j !== i))}
+                      className="t-data shrink-0 text-ink-faint hover:text-accent"
+                      aria-label={`Remove ${f.name}`}
+                    >
+                      remove
                     </button>
                   </li>
                 ))}
               </ul>
             )}
-            <div className="flex items-end gap-2">
+            <textarea
+              rows={2}
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" && !e.shiftKey) {
+                  e.preventDefault();
+                  void send();
+                }
+              }}
+              placeholder="Strip the GPS data from these photos and resize them to 1600px"
+              className="field resize-none"
+            />
+            <div className="mt-3 flex items-center gap-3">
               <button
-                type="button"
-                onClick={() => fileRef.current?.click()}
-                className="rounded-lg border border-ink-700 p-2.5 text-ink-300 hover:bg-ink-900 hover:text-ink-100"
-                aria-label="Attach files"
+                type="submit"
+                disabled={busy || (!input.trim() && files.length === 0)}
+                className="btn btn-primary"
               >
-                <Paperclip className="h-4 w-4" aria-hidden />
+                {busy ? "Thinking" : "Send"}
+              </button>
+              <button type="button" onClick={() => fileRef.current?.click()} className="btn btn-ghost">
+                Attach files
               </button>
               <input
                 ref={fileRef}
@@ -328,65 +313,37 @@ export function AgentChat() {
                   e.target.value = "";
                 }}
               />
-              <textarea
-                rows={2}
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.shiftKey) {
-                    e.preventDefault();
-                    void send();
-                  }
-                }}
-                placeholder="Strip the GPS data from these photos and resize them to 1600px"
-                className="flex-1 resize-none rounded-lg border border-ink-700 bg-ink-900 px-3 py-2.5 text-sm"
-              />
-              <button
-                type="submit"
-                disabled={busy || (!input.trim() && files.length === 0)}
-                className="rounded-lg bg-accent-500 p-2.5 text-ink-950 hover:bg-accent-400 disabled:bg-ink-700 disabled:text-ink-400"
-                aria-label="Send"
-              >
-                {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> : <Send className="h-4 w-4" aria-hidden />}
-              </button>
             </div>
           </form>
         )}
       </div>
 
-      {/* Sidebar */}
-      <aside className="space-y-4 lg:sticky lg:top-20 lg:self-start">
-        <div className="rounded-xl border border-ink-800 bg-ink-850/60 p-4">
-          <h2 className="text-sm font-semibold">The agents</h2>
-          <ul className="mt-3 space-y-2.5">
+      <aside className="space-y-12 lg:sticky lg:top-24 lg:self-start">
+        <section>
+          <h2 className="t-label">The agents</h2>
+          <ul className="mt-4">
             {AGENT_LIST.map((a) => (
-              <li
-                key={a.id}
-                className={`rounded-lg border p-2.5 text-xs ${
-                  activeAgent?.id === a.id ? ACCENT[a.accent] : "border-ink-800 bg-ink-900 text-ink-300"
-                }`}
-              >
-                <p className="font-semibold">{a.name}</p>
-                <p className="mt-0.5 leading-relaxed">{a.role}</p>
+              <li key={a.id} className="rule-b py-3 first:border-t first:border-rule">
+                <p className={`text-[0.9375rem] font-medium ${activeAgent?.id === a.id ? "text-accent" : ""}`}>
+                  {a.name}
+                </p>
+                <p className="mt-0.5 text-[0.8125rem] leading-relaxed text-ink-muted">{a.role}</p>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
 
-        <div className="rounded-xl border border-ink-800 bg-ink-850/60 p-4">
-          <h2 className="flex items-center gap-2 text-sm font-semibold">
-            {hasKey ? <Sparkles className="h-4 w-4 text-accent-400" aria-hidden /> : <WifiOff className="h-4 w-4 text-ink-400" aria-hidden />}
-            {hasKey ? "Claude planning on" : "Offline planning"}
-          </h2>
-          <p className="mt-2 text-xs leading-relaxed text-ink-300">
+        <section className="rule-t pt-6">
+          <h2 className="t-label">{hasKey ? "Claude planning" : "Offline planning"}</h2>
+          <p className="mt-4 text-[0.8125rem] leading-relaxed text-ink-muted">
             {hasKey
-              ? "Plans are built by Claude, which handles vaguer requests and better chaining. Your request text and filenames are sent to Anthropic; file contents never are."
-              : "Agents are planning with built-in rules, entirely on this device. That works well for clear requests. Add an Anthropic key for better handling of vague ones."}
+              ? "Plans are built by Claude, which handles vaguer requests and better chaining. Your request text and filenames go to Anthropic; file contents never do."
+              : "Agents plan with built-in rules, entirely on this device. That works well for clear requests. Add an Anthropic key for vaguer ones."}
           </p>
 
           {showKey ? (
             <form
-              className="mt-3 space-y-2"
+              className="mt-4 space-y-3"
               onSubmit={(e) => {
                 e.preventDefault();
                 storeKey(keyInput.trim() || null);
@@ -401,44 +358,37 @@ export function AgentChat() {
                 onChange={(e) => setKeyInput(e.target.value)}
                 placeholder="sk-ant-..."
                 autoComplete="off"
-                className="w-full rounded-lg border border-ink-700 bg-ink-900 px-2.5 py-2 font-mono text-xs"
+                className="field t-data"
               />
-              <p className="text-[0.7rem] leading-relaxed text-ink-400">
-                Stored only in this browser's local storage. There is no server to send it to.
+              <p className="text-[0.75rem] leading-relaxed text-ink-faint">
+                Stored only in this browser. There is no server to send it to.
               </p>
               <div className="flex gap-2">
-                <button type="submit" className="flex-1 rounded-lg bg-accent-500 px-3 py-1.5 text-xs font-semibold text-ink-950">
-                  Save
-                </button>
-                <button type="button" onClick={() => setShowKey(false)} className="rounded-lg border border-ink-700 px-3 py-1.5 text-xs">
+                <button type="submit" className="btn btn-primary text-[0.875rem]">Save</button>
+                <button type="button" onClick={() => setShowKey(false)} className="btn btn-ghost text-[0.875rem]">
                   Cancel
                 </button>
               </div>
             </form>
           ) : (
-            <button
-              type="button"
-              onClick={() => setShowKey(true)}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-ink-700 px-3 py-1.5 text-xs hover:bg-ink-900"
-            >
-              <KeyRound className="h-3.5 w-3.5" aria-hidden />
-              {hasKey ? "Change or remove key" : "Add an API key"}
+            <button type="button" onClick={() => setShowKey(true)} className="link mt-4 block text-[0.875rem]">
+              {hasKey ? "Change key" : "Add an API key"}
             </button>
           )}
 
-          {hasKey && (
+          {hasKey && !showKey && (
             <button
               type="button"
               onClick={() => {
                 storeKey(null);
                 setHasKey(false);
               }}
-              className="mt-2 block text-[0.7rem] text-ink-400 underline hover:text-ink-200"
+              className="link mt-2 block text-[0.875rem]"
             >
               Remove the stored key
             </button>
           )}
-        </div>
+        </section>
       </aside>
     </div>
   );

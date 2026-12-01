@@ -59,7 +59,8 @@ These were real bugs, found and fixed. Do not reintroduce them.
 - **`in` walks the prototype chain.** `"constructor" in {}` is `true`. The
   expression engine resolves every lookup via `hasOwnProperty` for this reason.
 - **Namespace imports cannot be tree-shaken.** `import * as Lucide` with a
-  computed key pulled in 780 KB of icons. `lib/icons.ts` uses an explicit map.
+  computed key pulled in 780 KB of icons. The redesign dropped icons entirely;
+  if any library comes back, import its members by name.
 - **Augmented-matrix rank is not the matrix's rank.** `inverse()` counts pivots
   in the *left block only*; counting all columns reports a singular matrix as
   invertible and returns nonsense.
@@ -69,6 +70,26 @@ These were real bugs, found and fixed. Do not reintroduce them.
   `react-router`.
 - **Prerendering is load-bearing for SEO.** If tool pages regress to an empty
   SPA shell, every page silently stops ranking. CI asserts rendered text length.
+
+## Design system
+
+Editorial/Swiss, defined once in `apps/web/src/styles/app.css`. The rules are
+deliberate rejections of the generated-template look, so do not drift back:
+
+- **No cards.** Hairline rules (`.rule-t` / `.rule-b`) and whitespace divide
+  content. A bordered, rounded, tinted box around every block is the clearest
+  tell of a template.
+- **No shadows, no gradients, no glows.** Depth comes from type size and space.
+- **Square corners.** The only radius is 2px, on form controls.
+- **One accent**, vermilion, used sparingly: the live thing on the page, and
+  warnings. Everything else is ink on warm paper.
+- **Type classes, not utility piles**: `.t-display`, `.t-title`, `.t-head`,
+  `.t-lead`, `.t-label`, `.t-data`. The hierarchy lives in one file so it
+  cannot drift per page.
+- **Every number uses `.t-data`** (Plex Mono, tabular figures): byte counts,
+  coordinates, matrices, timecodes, percentages.
+- **Prose respects the measure** (`.measure` / `.measure-wide`). Full-width
+  paragraphs are hard to read whatever the window.
 
 ## Writing style for user-facing text
 

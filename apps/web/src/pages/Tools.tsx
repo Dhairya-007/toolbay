@@ -26,8 +26,24 @@ const CATEGORY_COPY: Record<Category, { title: string; blurb: string; keywords: 
       "An expression solver with symbolic derivatives, a matrix calculator that shows its row operations, and a unit converter that gets KB versus KiB right.",
     keywords: ["derivative calculator", "matrix calculator steps", "unit converter", "expression solver", "rref calculator"],
   },
-  text: { title: "Text tools", blurb: "Text utilities that run locally.", keywords: ["text tools offline"] },
-  data: { title: "Data tools", blurb: "Data utilities that run locally.", keywords: ["data tools offline"] },
+  text: {
+    title: "Developer tools that never see your data",
+    blurb:
+      "Format JSON, decode a JWT, hash a file, generate a password or a QR code - all in your browser. The things you paste into these are often credentials, which is exactly why they should not travel.",
+    keywords: [
+      "developer tools no upload", "json formatter", "jwt decoder offline",
+      "hash generator", "password generator", "qr code generator", "base64 encoder",
+    ],
+  },
+  data: {
+    title: "Data tools for messy real-world files",
+    blurb:
+      "Convert CSV to JSON and back, clean up a ragged export, convert colours and check contrast, and make sense of a Unix timestamp. Nothing is uploaded.",
+    keywords: [
+      "csv to json", "csv cleaner", "colour converter", "contrast checker",
+      "timestamp converter", "data tools no upload",
+    ],
+  },
 };
 
 export function Tools() {

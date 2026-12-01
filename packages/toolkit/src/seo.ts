@@ -549,6 +549,393 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
   },
 
   /* ------------------------------------------------------------------- math */
+  /* --------------------------------------------------- text / developer */
+  "json-format": {
+    title: "JSON Formatter & Validator",
+    description:
+      "Format, validate and minify JSON in your browser. Errors are pointed at the exact line and column. Nothing is uploaded, so you can paste production data safely.",
+    keywords: [
+      "json formatter", "json validator", "json beautifier", "json minify",
+      "format json online", "json pretty print", "json lint", "json formatter no upload",
+    ],
+    intro:
+      "JSON.parse tells you there was an unexpected token at position 412. You are looking at a 400-line document. This turns that offset into a line, a column and a caret under the offending character, which is the whole reason to use a tool instead of a console. It also sorts keys, so two documents can actually be compared.",
+    faqs: [
+      {
+        q: "Is it safe to paste production data in here?",
+        a: "Yes, and that is the point. There is no server: parsing and formatting happen in your browser with the built-in JSON parser. Open your Network tab while you use it - nothing is sent. Most online formatters post your document to a backend.",
+      },
+      {
+        q: "Why does sorting keys matter?",
+        a: "Two JSON documents can be identical in meaning but ordered differently, which makes a plain text diff useless. Sorting both first means the diff shows only what actually changed.",
+      },
+    ],
+    related: ["csv-json", "jwt-decode", "text-diff"],
+  },
+  "jwt-decode": {
+    title: "JWT Decoder - Runs Offline",
+    description:
+      "Decode a JSON Web Token's header and payload and see when it expires. Runs in your browser, so a token with real credentials never leaves your machine.",
+    keywords: [
+      "jwt decoder", "decode jwt", "jwt debugger", "json web token decoder",
+      "jwt decode online", "jwt expiry checker", "decode token offline",
+    ],
+    intro:
+      "A JWT usually carries a live session. Pasting one into a website means handing someone else a working credential, and most JWT debuggers are websites that do exactly that. This one decodes in your browser: the token is never transmitted. It reads the header and payload, converts the timestamp claims into real dates, works out whether the token has expired, and warns you when the algorithm is set to none.",
+    faqs: [
+      {
+        q: "Does this verify the signature?",
+        a: "No, deliberately. Verification needs the signing secret, and pasting that into any web page is a bad idea even when the page is honest. This decodes only. Verify signatures in your own code or on your own machine.",
+      },
+      {
+        q: "Is it safe to paste a real token?",
+        a: "Safer than anywhere else: the decoding is local and the token is never part of a network request. Check it yourself with the Network tab. That said, a token in your clipboard and browser history is still a token - rotate it if it was production and you are unsure.",
+      },
+      {
+        q: "Why warn about alg: none?",
+        a: '"none" means the token is unsigned, so anybody can forge one. It was a real vulnerability in several libraries that accepted it. If you see it on a token your system issued, that is a bug worth fixing today.',
+      },
+    ],
+    related: ["base64-encode", "hash-generator", "json-format"],
+  },
+  "base64-encode": {
+    title: "Base64 Encoder & Decoder",
+    description:
+      "Encode and decode Base64, including the URL-safe alphabet. Handles accents and emoji correctly, and runs entirely in your browser.",
+    keywords: [
+      "base64 encode", "base64 decode", "base64 converter", "url safe base64",
+      "base64 online", "decode base64 string", "base64 encoder no upload",
+    ],
+    intro:
+      "Base64 in a browser is a minefield: btoa throws on any character above U+00FF, so the usual workaround leans on unescape, deprecated for twenty years. This encodes through UTF-8 bytes, so accents, Chinese and emoji all survive the round trip. It also handles the URL-safe alphabet that JWTs and query strings use.",
+    faqs: [
+      {
+        q: "What is URL-safe Base64?",
+        a: "It swaps + and / for - and _ and drops the = padding, because the standard characters have meaning inside a URL. JWTs use it for every segment. This tool reads either alphabet automatically when decoding.",
+      },
+      {
+        q: "Is Base64 encryption?",
+        a: "No. It is an encoding, fully reversible by anyone, with no key involved. It makes binary safe to carry in text. It provides no secrecy at all - never use it to hide anything.",
+      },
+    ],
+    related: ["jwt-decode", "url-encode", "hash-generator"],
+  },
+  "url-encode": {
+    title: "URL Encoder & Decoder",
+    description:
+      "Percent-encode and decode URLs and query parameters, with the correct escaping for each. Runs in your browser with nothing uploaded.",
+    keywords: [
+      "url encode", "url decode", "percent encoding", "urlencode online",
+      "query string encoder", "escape url", "uri component encoder",
+    ],
+    intro:
+      "There are two different jobs here and using the wrong one quietly breaks things. Encoding a whole URL must leave the slashes and question mark alone or the address stops working; encoding a single value must escape them, or a stray ampersand splits your parameter in two. This tool makes the choice explicit instead of guessing.",
+    faqs: [
+      {
+        q: "Which option do I want?",
+        a: 'Use "a value inside a URL" for anything you are putting into a query parameter - it escapes / ? & and =. Use "a whole URL" when you have a complete address and only want the unsafe characters escaped.',
+      },
+    ],
+    related: ["base64-encode", "html-entities", "json-format"],
+  },
+  "html-entities": {
+    title: "HTML Entity Encoder & Decoder",
+    description:
+      "Escape text for safe insertion into HTML, or decode entities back to characters. Runs locally with nothing uploaded.",
+    keywords: [
+      "html encode", "html entities", "escape html", "html decoder",
+      "html entity converter", "htmlspecialchars online",
+    ],
+    intro:
+      "Five characters are structural in HTML, and putting any of them into a page unescaped is how cross-site scripting starts. This escapes those five and decodes them back, including numeric and hexadecimal entities.",
+    faqs: [
+      {
+        q: "Is escaping these five enough to prevent XSS?",
+        a: "In normal element content, yes. Inside an attribute, a URL, a style block or a script tag the rules differ and escaping alone is not sufficient. Use your framework's contextual escaping for those - this tool is for handling text, not for securing a template.",
+      },
+    ],
+    related: ["url-encode", "base64-encode", "case-convert"],
+  },
+  "hash-generator": {
+    title: "SHA-256 & MD5 Hash Generator",
+    description:
+      "Compute SHA-256, SHA-512, SHA-1 and MD5 hashes of text or a file, in your browser. The file is never uploaded, however large it is.",
+    keywords: [
+      "sha256 generator", "md5 generator", "hash generator", "checksum calculator",
+      "sha512 hash", "file checksum online", "verify download checksum",
+    ],
+    intro:
+      "Verifying a downloaded file against a published checksum means hashing the file. Uploading a multi-gigabyte installer to a website to do that is absurd, and slow. This hashes it where it already is, using your browser's own crypto implementation.",
+    faqs: [
+      {
+        q: "Which algorithm should I use?",
+        a: "SHA-256 unless you are matching a checksum someone else published. MD5 and SHA-1 are cryptographically broken - deliberate collisions can be produced - but they are still perfectly fine for spotting accidental corruption in a download.",
+      },
+      {
+        q: "Can I hash a large file?",
+        a: "Yes. The SHA family runs through SubtleCrypto, your browser's native implementation, which is hardware-accelerated. The limit is your available memory, not an upload size cap.",
+      },
+      {
+        q: "Can I use this to hash passwords?",
+        a: "No. A raw hash of any kind is the wrong tool for passwords - they need a slow, salted function such as argon2 or bcrypt. A fast hash is exactly what an attacker wants.",
+      },
+    ],
+    related: ["password-generator", "uuid-generator", "jwt-decode"],
+  },
+  "password-generator": {
+    title: "Strong Password Generator - Offline",
+    description:
+      "Generate strong random passwords in your browser using the cryptographic RNG. Nothing is transmitted or stored, and you can see the entropy behind each one.",
+    keywords: [
+      "password generator", "strong password generator", "random password",
+      "secure password generator", "offline password generator", "passphrase generator",
+    ],
+    intro:
+      "A password generated on someone else's server is a password that someone else has seen. This one is generated in your browser by crypto.getRandomValues and never leaves it. It also shows the entropy, which is the only honest measure of strength - not a coloured bar.",
+    faqs: [
+      {
+        q: "How do I know these are really random?",
+        a: "They come from crypto.getRandomValues, the browser's cryptographically secure generator, with rejection sampling on top. Taking a random byte modulo the alphabet size - what most generators do - quietly makes the first few characters more likely. The test suite checks the distribution.",
+      },
+      {
+        q: "How long should a password be?",
+        a: "Aim for 80 bits of entropy or more, which the figure on this page shows directly. With all four character sets that is about 13 characters; the 24-character default gives roughly 157 bits, which no amount of compute will brute force.",
+      },
+      {
+        q: "Are the passwords stored anywhere?",
+        a: "No. They exist in the page and nowhere else - no server, no localStorage, no history. Reload and they are gone forever, so copy the one you want before you navigate away.",
+      },
+    ],
+    related: ["hash-generator", "uuid-generator", "qr-code"],
+  },
+  "uuid-generator": {
+    title: "UUID Generator - v4 and v7",
+    description:
+      "Generate UUID version 4 or version 7 in bulk. v7 sorts chronologically, which makes it a far better database key. Runs entirely in your browser.",
+    keywords: [
+      "uuid generator", "guid generator", "uuid v4", "uuid v7",
+      "generate uuid online", "bulk uuid generator", "random id generator",
+    ],
+    intro:
+      "Version 4 is 122 bits of randomness and the right default. Version 7 puts a millisecond timestamp in the high bits, so identifiers sort by creation time - which matters more than it sounds if you use them as primary keys.",
+    faqs: [
+      {
+        q: "When should I use v7 instead of v4?",
+        a: "As a database primary key. Random v4 keys scatter inserts across the whole B-tree index, fragmenting it and hurting write throughput. v7 keys land at the end in order, which behaves like an auto-increment while staying globally unique.",
+      },
+      {
+        q: "Can two UUIDs ever collide?",
+        a: "In practice no. v4 has 122 random bits; you would need to generate billions per second for decades before a collision became likely. These come from the browser's cryptographic RNG, not Math.random.",
+      },
+    ],
+    related: ["password-generator", "hash-generator", "timestamp-convert"],
+  },
+  "qr-code": {
+    title: "QR Code Generator - No Upload",
+    description:
+      "Create a QR code for a link, WiFi network or contact card, encoded in your browser. Download as SVG so it stays sharp at any print size.",
+    keywords: [
+      "qr code generator", "free qr code", "wifi qr code", "qr code svg",
+      "qr generator no signup", "create qr code offline", "vcard qr code",
+    ],
+    intro:
+      "QR codes are usually generated on a server, which means the thing you encoded - a WiFi password, a private link, a phone number - has been handed to a stranger. The encoder here is implemented in full and runs in your browser: Reed-Solomon error correction, all eight mask patterns, the lot. The output is SVG, so it is sharp on a poster as well as a screen.",
+    faqs: [
+      {
+        q: "Which error-correction level should I choose?",
+        a: "M is the sensible default. Go to Q or H if the code will be printed somewhere it might get scuffed, covered or printed small - higher levels survive more damage but hold less data. L gives you the most capacity for a long URL.",
+      },
+      {
+        q: "Will a WiFi QR code work on any phone?",
+        a: "iOS and Android have both read the standard WIFI: format from the camera for years. Pick the right security type - choosing WPA for an open network will make the join fail.",
+      },
+      {
+        q: "Do these codes expire or get tracked?",
+        a: "No. The code encodes your content directly, with no redirect through anyone's domain. That is the difference from a free generator that quietly wraps your link in a tracking URL which can later be changed or switched off.",
+      },
+    ],
+    related: ["image-convert", "password-generator", "url-encode"],
+  },
+  "case-convert": {
+    title: "Case Converter & Slug Generator",
+    description:
+      "Convert text between camelCase, snake_case, kebab-case, Title Case and more, or turn it into a URL slug. Runs in your browser.",
+    keywords: [
+      "case converter", "camelcase converter", "snake case", "kebab case",
+      "title case converter", "slug generator", "text case changer",
+    ],
+    intro:
+      "Splits on every boundary a human might mean - spaces, punctuation and camelCase humps - so myHTTPServer becomes my-http-server rather than my-h-t-t-p-server. Title Case leaves minor words lowercase unless they open or close the title. The slug option strips accents properly, so café becomes cafe and not caf.",
+    faqs: [
+      {
+        q: "Why did my acronym convert oddly?",
+        a: "Runs of capitals are treated as one word, so HTTPServer splits into HTTP and Server. That is almost always what you want; if not, insert a space before converting.",
+      },
+    ],
+    related: ["text-stats", "lorem-ipsum", "html-entities"],
+  },
+  "text-stats": {
+    title: "Word & Character Counter",
+    description:
+      "Count words, characters, sentences and paragraphs, with reading and speaking time. Counts emoji as one character, the way a reader does.",
+    keywords: [
+      "word counter", "character count", "word count tool", "reading time calculator",
+      "letter counter", "count characters online", "essay word count",
+    ],
+    intro:
+      "Counts what you would count by hand, including the parts most counters get wrong: an emoji is one character to a reader even though it is several code units, and a family emoji is one character even though it is seven. Reading time assumes 238 words a minute and speaking time 130, both measured averages rather than round numbers someone picked.",
+    faqs: [
+      {
+        q: "Why does your character count differ from another tool?",
+        a: "Most count UTF-16 code units, so an emoji counts as two and a flag as four. This counts graphemes - what a person sees as one character. For a Twitter-style limit the code-unit count may be what you need, so the tool shows both ways of slicing it.",
+      },
+    ],
+    related: ["case-convert", "text-diff", "lorem-ipsum"],
+  },
+  "text-diff": {
+    title: "Text Compare - Find the Difference",
+    description:
+      "Compare two blocks of text line by line and see exactly what was added and removed. Runs in your browser with nothing uploaded.",
+    keywords: [
+      "text diff", "compare text online", "text comparison tool", "diff checker",
+      "find difference between two texts", "compare two files online",
+    ],
+    intro:
+      "Uses a longest-common-subsequence diff, which is what git uses, so inserting one line at the top reports one addition rather than marking everything below it as changed. Useful for contracts, configuration files and anything you would rather not paste into a stranger's server.",
+    faqs: [
+      {
+        q: "Why is this better than a naive line-by-line comparison?",
+        a: "A naive comparison aligns line 1 with line 1 forever, so a single inserted line makes every subsequent line look different. An LCS diff finds the longest shared sequence first, so it reports the one real change.",
+      },
+    ],
+    related: ["json-format", "text-stats", "case-convert"],
+  },
+  "regex-test": {
+    title: "Regex Tester With Capture Groups",
+    description:
+      "Test a regular expression against your text and see every match, numbered group and named group. Runs locally in your browser.",
+    keywords: [
+      "regex tester", "regular expression tester", "regex online", "test regex",
+      "regex match checker", "javascript regex tester", "regex capture groups",
+    ],
+    intro:
+      "Shows every match with its position, each numbered capture group and any named groups. Uses the browser's own regular expression engine, so what you see here is exactly what your JavaScript will do - not a close approximation from a different flavour.",
+    faqs: [
+      {
+        q: "Which flavour of regex is this?",
+        a: "JavaScript's, because it runs in your browser's engine. Most patterns carry across to other languages, but lookbehind, named group syntax and Unicode property escapes differ - check before copying a pattern into Python or PCRE.",
+      },
+      {
+        q: "My pattern matches nothing. What now?",
+        a: "Check the flags first. Without i the match is case sensitive, and without m the anchors ^ and $ only match the very start and end of the whole text rather than each line.",
+      },
+    ],
+    related: ["text-diff", "case-convert", "json-format"],
+  },
+  "lorem-ipsum": {
+    title: "Lorem Ipsum Generator",
+    description:
+      "Generate placeholder text by words, sentences or paragraphs. Deterministic, so the same request gives the same text. Runs in your browser.",
+    keywords: [
+      "lorem ipsum generator", "placeholder text", "dummy text generator",
+      "filler text", "lorem ipsum paragraphs", "fake text generator",
+    ],
+    intro:
+      "Placeholder text for layouts. Deliberately deterministic: the same settings produce the same text every time, so your mockup does not reshuffle itself every time you regenerate and make two screenshots impossible to compare.",
+    faqs: [],
+    related: ["text-stats", "case-convert", "image-collage"],
+  },
+
+  /* ------------------------------------------------------------- data */
+  "color-convert": {
+    title: "Colour Converter & Contrast Checker",
+    description:
+      "Convert between hex, RGB, HSL and OKLCH, and check WCAG contrast. Suggests an accessible alternative when a pair fails.",
+    keywords: [
+      "color converter", "hex to rgb", "rgb to hex", "hsl converter",
+      "contrast checker", "wcag contrast", "oklch converter", "accessible color checker",
+    ],
+    intro:
+      "Converts between the formats CSS understands, including OKLCH - which is worth knowing because it is perceptually uniform. Change OKLCH lightness and the colour looks proportionally lighter; change HSL lightness and it does not, which is why 50% yellow and 50% blue look nothing alike. It also checks contrast against WCAG and, when a pair fails, suggests a fix.",
+    faqs: [
+      {
+        q: "What contrast ratio do I actually need?",
+        a: "4.5:1 for body text and 3:1 for large text, which is 18pt or 14pt bold, to meet WCAG AA. AAA asks for 7:1. Below 3:1 is unusable at any size.",
+      },
+      {
+        q: "How is the accessible suggestion chosen?",
+        a: "It keeps the hue and chroma and moves only the lightness, in OKLCH rather than HSL, until the pair clears 4.5:1. That keeps it recognisably the same colour instead of drifting toward grey, which is what adjusting in HSL tends to do.",
+      },
+      {
+        q: "Why should I care about OKLCH?",
+        a: "Because a palette built in HSL has uneven perceived brightness, and you end up hand-tuning each step. Build it in OKLCH and a lightness ramp looks like an even ramp. Every current browser supports it in CSS.",
+      },
+    ],
+    related: ["image-palette", "image-censor", "qr-code"],
+  },
+  "csv-json": {
+    title: "CSV to JSON Converter",
+    description:
+      "Convert CSV to JSON or back, with correct handling of quoted fields, embedded commas and newlines. Runs in your browser with no upload.",
+    keywords: [
+      "csv to json", "json to csv", "csv converter", "convert csv online",
+      "csv parser", "csv to json no upload", "tsv to json",
+    ],
+    intro:
+      "Parsed with a proper character-level state machine rather than splitting on commas, which breaks on the first quoted field containing one - and real exports are full of them. Handles escaped quotes, newlines inside fields, CRLF, tabs and the byte-order mark Excel writes.",
+    faqs: [
+      {
+        q: "Why are all my numbers strings?",
+        a: "CSV has no types - everything in the file is text. Guessing which columns are numbers goes wrong on postcodes, phone numbers and IDs with leading zeros, so nothing is coerced. Convert the columns you know are numeric yourself.",
+      },
+      {
+        q: "Can it handle a spreadsheet export with commas inside fields?",
+        a: 'Yes. That is exactly the case a naive split gets wrong. A field like "Smith, John" stays one field, and doubled quotes inside a quoted field decode correctly.',
+      },
+    ],
+    related: ["csv-clean", "json-format", "timestamp-convert"],
+  },
+  "csv-clean": {
+    title: "CSV Cleaner - Fix a Messy Export",
+    description:
+      "Trim whitespace, drop empty rows, pad ragged rows and remove duplicates from a messy CSV. Runs in your browser with nothing uploaded.",
+    keywords: [
+      "clean csv", "csv cleaner", "fix csv file", "remove duplicate rows csv",
+      "tidy csv online", "csv formatter",
+    ],
+    intro:
+      "Real exports arrive with padded fields, blank rows at the end, rows shorter than the header and duplicates from a bad join. This fixes all four and tells you what it changed, rather than silently handing back something different.",
+    faqs: [
+      {
+        q: "What counts as a duplicate row?",
+        a: "Every field matching exactly, after trimming if that option is on. The header is never treated as a duplicate. Rows that differ only in whitespace collapse together when trimming is enabled, which is usually what you want.",
+      },
+    ],
+    related: ["csv-json", "json-format", "text-diff"],
+  },
+  "timestamp-convert": {
+    title: "Unix Timestamp Converter",
+    description:
+      "Convert Unix timestamps to readable dates and back. Detects whether a number is seconds, milliseconds, microseconds or nanoseconds, and says which.",
+    keywords: [
+      "unix timestamp converter", "epoch converter", "timestamp to date",
+      "epoch time", "convert timestamp online", "milliseconds to date",
+    ],
+    intro:
+      "The thing other converters get wrong is units. A bare number can be seconds, milliseconds, microseconds or nanoseconds, and guessing wrong puts you out by a factor of a thousand. This decides from the magnitude and tells you which it chose, so you can catch it when it is wrong.",
+    faqs: [
+      {
+        q: "How does it know which unit my number is?",
+        a: "By magnitude. A seconds timestamp for any plausible modern date is about ten digits, milliseconds thirteen, microseconds sixteen and nanoseconds nineteen. The unit it picked is shown first so you can check it rather than trust it.",
+      },
+      {
+        q: "What time zone does it use?",
+        a: "Both. You get UTC and your own local time, with the zone named, because mixing the two up is the other classic timestamp bug.",
+      },
+    ],
+    related: ["csv-json", "uuid-generator", "math-units"],
+  },
+
   "math-evaluate": {
     title: "Expression Solver With Steps",
     description:

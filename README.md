@@ -4,9 +4,9 @@
 
 # Toolbay
 
-**Image, video and maths tools that never upload your files.**
+**Image, video, maths and developer tools that never upload your files.**
 
-27 tools that run entirely on your own machine — in a browser tab, or as a
+45 tools that run entirely on your own machine — in a browser tab, or as a
 desktop app. No server, no account, no watermark, no file size limit.
 
 [![CI](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml)
@@ -41,12 +41,12 @@ That is the whole idea. Everything below is detail.
 ## The tools
 
 <table>
-<tr><td valign="top" width="33%">
+<tr><td valign="top" width="25%">
 
-**Image** — 14 tools
+**Image** — 14
 
 - Compressor
-- Converter (PNG/JPEG/WebP/AVIF)
+- Converter
 - Resizer
 - **Metadata remover**
 - Cropper
@@ -56,13 +56,13 @@ That is the whole idea. Everything below is detail.
 - Favicon generator
 - Palette extractor
 - Border & padding
-- Collage / contact sheet
+- Collage
 - Upscaler
 - Image to data URI
 
-</td><td valign="top" width="33%">
+</td><td valign="top" width="25%">
 
-**Video** — 10 tools
+**Video** — 10
 
 - Trimmer *(lossless)*
 - Compressor
@@ -70,29 +70,49 @@ That is the whole idea. Everything below is detail.
 - Converter
 - Remove audio
 - Extract audio
-- Resize & crop *(Reels / Shorts)*
+- Resize & crop
 - Change speed
 - Extract frames
 - Reverse
 
-</td><td valign="top" width="33%">
+</td><td valign="top" width="25%">
 
-**Maths** — 3 tools
+**Developer** — 14
+
+- **JSON formatter**
+- **JWT decoder**
+- Base64 encoder
+- URL encoder
+- HTML entities
+- Hash generator
+- **Password generator**
+- UUID v4 / v7
+- **QR code generator**
+- Case converter
+- Word counter
+- Text compare
+- Regex tester
+- Lorem ipsum
+
+</td><td valign="top" width="25%">
+
+**Maths** — 3
 
 - Expression solver
-  *(symbolic derivatives, real roots)*
 - Matrix calculator
-  *(determinant, inverse, RREF,
-  eigenvalues, Ax=b — with the
-  row operations shown)*
 - Unit converter
-  *(gets KB vs KiB right, and
-  temperature's zero offset)*
+
+**Data** — 4
+
+- CSV ↔ JSON
+- CSV cleaner
+- Colour & contrast
+- Timestamp converter
 
 </td></tr>
 </table>
 
-Image and maths tools run instantly in pure JavaScript and Canvas. Video runs on
+Image, maths, developer and data tools run instantly in pure JavaScript and Canvas. Video runs on
 `ffmpeg` compiled to WebAssembly — a 32 MB download on first use, then cached.
 The desktop app uses the native binary instead and is roughly ten times faster.
 
@@ -140,7 +160,7 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 488 assertions, no test framework needed
+npm test             # 1031 assertions, no test framework needed
 npm run typecheck
 npm run build        # builds + prerenders all 35 routes
 ```

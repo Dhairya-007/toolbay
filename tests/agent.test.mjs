@@ -11,7 +11,7 @@ console.log("per category:", JSON.stringify(byCat));
 
 // every tool must be well-formed
 for (const t of ALL_TOOLS) {
-  chk(`id ${t.id}`, /^[a-z]+(-[a-z0-9]+)+$/.test(t.id), t.id);
+  chk(`id ${t.id}`, /^[a-z][a-z0-9]*(-[a-z0-9]+)+$/.test(t.id), t.id);
   chk(`${t.id} has run`, typeof t.run==="function");
   chk(`${t.id} agent facet`, Array.isArray(t.agent.verbs)&&t.agent.verbs.length>0&&!!t.agent.description);
   chk(`${t.id} consumes`, Array.isArray(t.agent.consumes)&&t.agent.consumes.length>0);

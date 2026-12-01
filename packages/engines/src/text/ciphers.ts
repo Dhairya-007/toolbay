@@ -148,3 +148,22 @@ export function hexDump(bytes: Uint8Array, width = 16): string {
   }
   return lines.join("\n");
 }
+
+/* ----------------------------------------------------------------- HMAC */
+
+export async function hmac(
+  message: string,
+  secret: string,
+  algorithm: "SHA-1" | "SHA-256" | "SHA-384" | "SHA-512",
+): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    enc.encode(secret),
+    { name: "HMAC", hash: algorithm },
+    false,
+    ["sign"],
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
+  return [...new Uint8Array(sig)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}

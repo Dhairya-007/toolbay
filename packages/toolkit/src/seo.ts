@@ -1420,6 +1420,60 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
     ],
     related: ["caesar-cipher", "text-binary", "case-convert"],
   },
+  "text-binary": {
+    title: "Text to Binary, Hex, Decimal and Octal Converter",
+    description:
+      "Convert text to binary, hexadecimal, decimal or octal and back. Proper UTF-8, so emoji and accents survive. Runs in your browser.",
+    keywords: [
+      "text to binary", "binary to text", "text to hex", "hex to text",
+      "binary translator", "text to decimal", "ascii to binary",
+      "binary converter online",
+    ],
+    intro:
+      "Converts in both directions across four radices. The bytes come from UTF-8, not UTF-16 code units, which is what makes an emoji or an accented letter come back out the same as it went in - a converter built on charCodeAt will not.",
+    faqs: [
+      {
+        q: "Why does one emoji produce four bytes?",
+        a: "Because UTF-8 encodes anything outside ASCII in two to four bytes, and emoji sit high enough in Unicode to need all four. A tool that reads JavaScript characters instead would split it into two surrogate halves, each meaningless on its own, and the text would not survive a round trip.",
+      },
+      {
+        q: "Can I paste hex without separators?",
+        a: "Yes. Unseparated hex is split into byte pairs, with an optional 0x prefix ignored, because that is how hex is usually copied out of a debugger. Spaces and commas work too, in any of the four formats.",
+      },
+      {
+        q: "What happens to an invalid byte?",
+        a: "You get an error naming the token that failed. Anything outside 0-255, or that is not a number in the chosen radix, stops the conversion rather than silently becoming a replacement character - a wrong byte in the middle of a decode is worth knowing about.",
+      },
+    ],
+    related: ["hex-dump", "base64-encode", "caesar-cipher"],
+  },
+  "hex-dump": {
+    title: "Hex Viewer - Inspect Any File's Bytes",
+    description:
+      "View any file as hex with offsets and an ASCII gutter, in the familiar hexdump -C layout. Nothing is uploaded.",
+    keywords: [
+      "hex viewer", "hex dump online", "hex editor online", "file hex viewer",
+      "view file bytes", "hexdump online", "binary file viewer",
+      "inspect file header",
+    ],
+    intro:
+      "Offset, hex columns, printable ASCII - the same layout as hexdump -C, so what you see here is diffable against the command line. Useful for reading a file's magic bytes when the extension is lying to you.",
+    faqs: [
+      {
+        q: "Why does it only show the first part of a large file?",
+        a: "A hex dump is about three and a half times the length of its input, so a 2 MB file becomes 7 MB of text and the tab locks up laying it out. The default reads the first 64 KB and tells you how much it skipped; raise the limit if you need more.",
+      },
+      {
+        q: "How do I identify a file whose extension is wrong?",
+        a: "Read the first few bytes. PNG starts with 89 50 4E 47, a JPEG with FF D8 FF, a PDF with 25 50 44 46 (\"%PDF\"), and a ZIP - which includes .docx and .xlsx - with 50 4B 03 04 (\"PK\"). Those magic bytes are what every file-type detector actually reads.",
+      },
+      {
+        q: "Is this an editor?",
+        a: "No, it is a viewer. It never writes to your file. If you need to change bytes, a desktop hex editor is the right tool; this is for looking.",
+      },
+    ],
+    related: ["text-binary", "image-strip-metadata", "invisible-characters"],
+  },
 };
 
 /** Build the complete SEO record for a tool, filling gaps from its definition. */

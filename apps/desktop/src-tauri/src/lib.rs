@@ -45,7 +45,7 @@ fn list_media(folder: String, recursive: bool) -> Result<Vec<FolderEntry>, Strin
 
     let mut out = Vec::new();
     collect(&root, recursive, 0, &mut out).map_err(|e| e.to_string())?;
-    out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    out.sort_by_key(|a| a.name.to_lowercase());
     Ok(out)
 }
 

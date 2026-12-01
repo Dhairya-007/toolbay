@@ -1370,6 +1370,56 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
     ],
     related: ["math-evaluate", "math-matrix"],
   },
+  "caesar-cipher": {
+    title: "Caesar Cipher and ROT13 - Encode, Decode and Crack",
+    description:
+      "Apply ROT13, Atbash or any Caesar shift, or crack an unknown shift by letter frequency. Runs entirely in your browser.",
+    keywords: [
+      "caesar cipher", "rot13", "rot13 decoder", "atbash cipher",
+      "caesar cipher decoder", "crack caesar cipher", "letter shift cipher",
+      "substitution cipher online",
+    ],
+    intro:
+      "A Caesar shift moves every letter the same distance down the alphabet. ROT13 is the shift of 13 that web forums used to hide spoilers, and because 13 is half of 26 it decodes itself. Atbash flips the alphabet end to end instead. None of this is encryption - there are only 25 shifts to try, which is why the crack mode works.",
+    faqs: [
+      {
+        q: "How does cracking a Caesar cipher without the key work?",
+        a: "By trying all 26 shifts and scoring each against the letter frequencies of English. The score is a chi-squared statistic, which weights rare letters properly: too many Zs is far more suspicious than slightly too many Es. The lowest score is almost always the plaintext, and on a short message the top few candidates are shown so you can pick the one that reads.",
+      },
+      {
+        q: "Is a Caesar cipher secure for anything?",
+        a: "No. With 25 possible keys it falls to a wristwatch, let alone a computer, and frequency analysis breaks it even without trying every key. Use it for puzzles and spoilers. For anything real you want AES, and for text in a browser the hash and HMAC tools are the honest options.",
+      },
+      {
+        q: "Does it keep punctuation and capitals?",
+        a: "Yes. Only letters shift; spaces, digits and punctuation pass through unchanged, and case is preserved. That means the shape of the message survives a round trip - which is also why a Caesar cipher is so easy to break.",
+      },
+    ],
+    related: ["morse-code", "text-binary", "hash-generator"],
+  },
+  "morse-code": {
+    title: "Morse Code Translator - Text to Morse and Back",
+    description:
+      "Translate text to Morse code or decode Morse back to text, with the full ITU letter, digit and punctuation table. Runs entirely in your browser.",
+    keywords: [
+      "morse code translator", "text to morse code", "morse code decoder",
+      "morse code to text", "morse code converter", "sos morse code",
+      "learn morse code",
+    ],
+    intro:
+      "The full ITU table: letters, digits and the punctuation that has an official code. Letters are separated by a space and words by a slash, which is the convention every other Morse tool follows, so the output pastes straight into them.",
+    faqs: [
+      {
+        q: "What do the spaces and slashes mean?",
+        a: "A single space ends a letter and a slash ends a word. In transmitted Morse those gaps are timed - one unit between symbols, three between letters, seven between words - but written down, the space and the slash carry the same information. Decoding here also accepts three or more spaces as a word break, since that is what hand-spaced Morse usually looks like.",
+      },
+      {
+        q: "Why were some of my characters dropped?",
+        a: "Only characters with an official ITU code can be written in Morse. Anything else - emoji, accented letters, most symbols - has no representation, so it is dropped and the tool lists exactly which characters went missing rather than leaving you to notice the output is short.",
+      },
+    ],
+    related: ["caesar-cipher", "text-binary", "text-case"],
+  },
 };
 
 /** Build the complete SEO record for a tool, filling gaps from its definition. */

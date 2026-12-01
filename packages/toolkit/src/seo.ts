@@ -1418,7 +1418,7 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
         a: "Only characters with an official ITU code can be written in Morse. Anything else - emoji, accented letters, most symbols - has no representation, so it is dropped and the tool lists exactly which characters went missing rather than leaving you to notice the output is short.",
       },
     ],
-    related: ["caesar-cipher", "text-binary", "text-case"],
+    related: ["caesar-cipher", "text-binary", "case-convert"],
   },
 };
 

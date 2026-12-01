@@ -1474,6 +1474,88 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
     ],
     related: ["text-binary", "image-strip-metadata", "invisible-characters"],
   },
+  "hmac-generator": {
+    title: "HMAC Generator - SHA-256, SHA-512 and More",
+    description:
+      "Generate an HMAC signature with SHA-1, SHA-256, SHA-384 or SHA-512. Your secret stays in the page and is never sent anywhere.",
+    keywords: [
+      "hmac generator", "hmac sha256", "hmac sha512", "hmac online",
+      "generate hmac signature", "webhook signature", "hmac calculator",
+      "verify webhook signature",
+    ],
+    intro:
+      "HMAC proves a message came from someone holding the shared secret and arrived unmodified. It is what webhook signatures are built from - Stripe, GitHub and most other providers sign their payloads this way and expect you to recompute the digest to verify them.",
+    faqs: [
+      {
+        q: "How is HMAC different from just hashing the secret and the message together?",
+        a: "HMAC hashes twice with two derived keys, which closes the length-extension attack that naive concatenation allows. With SHA-256 and a plain hash of secret-then-message, an attacker who never learns the secret can still append data and produce a valid digest. HMAC's construction exists specifically to stop that.",
+      },
+      {
+        q: "Is it safe to paste a real signing secret here?",
+        a: "The page never sends it anywhere - the HMAC is computed by your browser's Web Crypto, there is no request, and the secret is not written to storage, so closing the tab is the end of it. Whether to paste a production secret into any web page is still your call, and the honest answer is that a local script is the more cautious choice.",
+      },
+      {
+        q: "Which algorithm should I use?",
+        a: "SHA-256 unless something else requires otherwise. SHA-1 is broken for collisions but HMAC-SHA1 is not yet practically forgeable, so it survives in older APIs; use it to verify those, not for anything new. SHA-384 and SHA-512 are fine and no slower on 64-bit hardware.",
+      },
+    ],
+    related: ["hash-generator", "jwt-decode", "uuid-generator"],
+  },
+  "invisible-characters": {
+    title: "Invisible Character Detector - Find Zero-Width Text",
+    description:
+      "Find zero-width spaces, bidirectional overrides and other hidden characters, named and located. Nothing is uploaded.",
+    keywords: [
+      "invisible character detector", "zero width space remover",
+      "remove invisible characters", "find hidden characters",
+      "zero width space checker", "unicode watermark detector",
+      "text fingerprint detector", "bidi override detector",
+    ],
+    intro:
+      "Eighteen code points that occupy no space but are really there: zero-width spaces and joiners, directional marks and overrides, word joiners, soft hyphens, the byte-order mark. Each one found is named, located and counted, and you get a cleaned copy.",
+    faqs: [
+      {
+        q: "Why would text contain invisible characters?",
+        a: "Usually by accident, from a word processor or a PDF copy-paste, where they quietly break string comparisons in a way no amount of staring will reveal. Sometimes deliberately: a distinct pattern of zero-width characters per recipient is the standard way to watermark a shared document, so a leak identifies who it came from.",
+      },
+      {
+        q: "What is a bidirectional override and why does it matter?",
+        a: "A control character that reverses the display order of the text after it, so what you read is not the order the bytes are in. It can make a filename or a line of source code display as something other than what it is - the Trojan Source technique - which is why these are worth seeing in anything you did not write yourself.",
+      },
+      {
+        q: "Does it show where they are?",
+        a: "Yes - each character is reported by Unicode name and code point with its positions in the text, not just a count. If you only want them gone, take the cleaned copy; if you want to know what you were sent, the positions are the interesting part.",
+      },
+    ],
+    related: ["hex-dump", "text-stats", "find-replace"],
+  },
+  "extract-from-text": {
+    title: "Extract Emails, URLs and IPs From Text",
+    description:
+      "Pull every email address, URL, IP, date, hashtag or hex colour out of a block of text. Runs entirely in your browser.",
+    keywords: [
+      "extract emails from text", "extract urls from text", "email extractor",
+      "url extractor", "extract ip addresses", "find all links in text",
+      "extract phone numbers", "text scraper online",
+    ],
+    intro:
+      "Eight patterns over whatever you paste: emails, URLs, IPv4 addresses, numbers, dates, hashtags, mentions and hex colours. Deduplicates and sorts on request, which is usually what you want before pasting the result into a spreadsheet.",
+    faqs: [
+      {
+        q: "Will it find every email address?",
+        a: "It will find anything shaped like one. Fully validating an email address with a regular expression is famously impossible - the grammar allows quoted strings, comments and nested parentheses - and the only real test is sending a message. The pattern here is deliberately permissive, so it prefers a false positive to a miss.",
+      },
+      {
+        q: "Why are URLs inside brackets handled specially?",
+        a: "Because a URL pattern that accepts any non-space character swallows the closing bracket of a Markdown link and the closing quote of an HTML attribute. The pattern stops at those characters, which is what makes links pasted from documents and source code come out usable.",
+      },
+      {
+        q: "Does the IP pattern reject invalid addresses?",
+        a: "Yes. Each octet must be 0-255, so 999.1.1.1 is not reported. Four groups of digits separated by dots is not an address, and a pattern that matched them would be noise in exactly the logs you would use this on.",
+      },
+    ],
+    related: ["find-replace", "sort-lines", "text-stats"],
+  },
 };
 
 /** Build the complete SEO record for a tool, filling gaps from its definition. */

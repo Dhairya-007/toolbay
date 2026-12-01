@@ -40,74 +40,123 @@ That is the whole idea. Everything below is detail.
 
 ## The tools
 
+All 83 of them, in eight segments. Everything here runs on your own machine.
+
 <table>
 <tr><td valign="top" width="25%">
 
-**Image** — 14
+**Image** — 24
 
-- Compressor
-- Converter
-- Resizer
-- **Metadata remover**
-- Cropper
-- Rotate & flip
+- Image Compressor
+- Image Converter
+- Image Resizer
+- **Metadata Remover**
+- Image Cropper
+- Rotate & Flip
 - Watermark
-- Blur & censor
-- Favicon generator
-- Palette extractor
-- Border & padding
-- Collage
-- Upscaler
-- Image to data URI
+- Blur & Censor
+- Favicon Generator
+- Colour Palette Extractor
+- Border & Padding
+- Collage & Contact Sheet
+- Image Upscaler
+- Image to Data URI
+- Image Adjustments
+- Image Filters
+- Blur an Image
+- Sharpen an Image
+- Vignette
+- Add Film Grain
+- Image to ASCII Art
+- Compare Two Images
+- Split an Image into Tiles
+- PNG to ICO Converter
+
+</td><td valign="top" width="25%">
+
+**Developer** — 21
+
+- **JSON Formatter**
+- **JWT Decoder**
+- Base64 Encoder & Decoder
+- URL Encoder & Decoder
+- HTML Entity Encoder
+- Hash Generator
+- **Password Generator**
+- UUID Generator
+- **QR Code Generator**
+- Regex Tester
+- Number Base Converter
+- Markdown to HTML
+- Cron Expression Explainer
+- .env to JSON Converter
+- JSON to TypeScript
+- Caesar Cipher & ROT13
+- Morse Code Translator
+- Text to Binary Converter
+- **Hex Viewer**
+- **HMAC Generator**
+- **Find Invisible Characters**
+
+</td><td valign="top" width="25%">
+
+**Maths** — 14
+
+- **Expression Solver**
+- Matrix Calculator
+- Unit Converter
+- Prime Factorisation
+- GCD & LCM Calculator
+- Statistics Calculator
+- Quadratic Equation Solver
+- Fraction Converter
+- Combinations & Permutations
+- Loan & Mortgage Calculator
+- Compound Interest Calculator
+- Roman Numeral Converter
+- Date Difference Calculator
+- Percentage Calculator
+
+**Text** — 7
+
+- Case Converter
+- Word & Character Counter
+- Text Compare
+- Lorem Ipsum Generator
+- Sort & Deduplicate Lines
+- Find & Replace
+- Extract Emails, URLs & More
 
 </td><td valign="top" width="25%">
 
 **Video** — 10
 
-- Trimmer *(lossless)*
-- Compressor
+- **Video Trimmer**
+- Video Compressor
 - Video to GIF
-- Converter
-- Remove audio
-- Extract audio
-- Resize & crop
-- Change speed
-- Extract frames
-- Reverse
+- Video Converter
+- Remove Audio
+- Extract Audio
+- Resize & Crop Video
+- Change Speed
+- Extract Frames
+- Reverse Video
 
-</td><td valign="top" width="25%">
+**Audio** — 2
 
-**Developer** — 14
+- Audio Converter
+- Audio Trimmer
 
-- **JSON formatter**
-- **JWT decoder**
-- Base64 encoder
-- URL encoder
-- HTML entities
-- Hash generator
-- **Password generator**
-- UUID v4 / v7
-- **QR code generator**
-- Case converter
-- Word counter
-- Text compare
-- Regex tester
-- Lorem ipsum
+**Document** — 1
 
-</td><td valign="top" width="25%">
-
-**Maths** — 3
-
-- Expression solver
-- Matrix calculator
-- Unit converter
+- Images to PDF
 
 **Data** — 4
 
-- CSV ↔ JSON
-- CSV cleaner
-- Colour & contrast
-- Timestamp converter
+- Colour Converter
+- CSV to JSON Converter
+- CSV Cleaner
+- Timestamp Converter
 
 </td></tr>
 </table>

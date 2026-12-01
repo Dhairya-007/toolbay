@@ -289,6 +289,37 @@ The wait loop polled a fixed number of times and then merged if nothing had
 **Fix:** `scripts/ship-pr.sh` refuses to merge unless every check has
 finished and passed.
 
+### Wrote a count by measuring it, and it was still wrong
+
+The assertion total was measured, written into the README and CLAUDE.md, and
+was wrong within the hour - the measurement summed the "N passed" lines, and
+one test file reported only failures, so its 77 assertions were invisible. The
+real figure was 1,639, not 1,562.
+
+**Lesson:** measuring is not verifying. The measurement had a blind spot and
+nothing would have revealed it except a second tool computing the same number
+a different way. `check:counts` now does, and this is the first thing it found.
+
+### Appended to a file by slicing its end, and truncated it
+
+A block of SEO records was added with `text[:-2] + block + "};"`, on the
+assumption that the file ended with the closing brace of the object being
+extended. It did not - several exported functions followed it, and they were
+silently deleted. The typecheck caught it, as `Unterminated template literal`
+300 lines away from the actual damage.
+
+**Lesson:** never anchor an edit to the end of a file. Anchor it to the text
+being changed - a unique nearby string - so the edit fails loudly when the
+assumption is wrong instead of destroying what came after.
+
+### Merged with squash and lost the commit history
+
+The first PR shipped under the new many-small-commits approach was merged with
+`--squash`, collapsing 24 reviewable commits into one on `master`. The commits
+survive on the PR page and nowhere else.
+
+**Fix:** `ship-pr.sh` uses `--merge`.
+
 ### Asserted work was done without being able to see it
 
 Several rounds of UI work were described as finished when they had never been

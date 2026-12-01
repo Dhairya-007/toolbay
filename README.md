@@ -212,7 +212,22 @@ npm run dev          # http://localhost:5173
 npm test             # 1,639 assertions, no test framework needed
 npm run typecheck
 npm run build        # builds + prerenders all 96 routes
+npm run check        # the four guards below
 ```
+
+Four checks guard failures that produce no error message of their own. They run
+in CI, and the first three run on every commit via a hook `npm install` installs:
+
+| Command | Catches |
+| --- | --- |
+| `npm run check:secrets` | A key, token or `.env` about to be committed, and any persistent write outside the theme preference |
+| `npm run check:exports` | A name exported by two files a barrel star-exports — which resolves to `undefined`, not an error |
+| `npm run check:ascii` | Non-ASCII in GLSL, which stops the shader compiling and falls back to a gradient silently |
+| `npm run check:counts` | A number in this README or `CLAUDE.md` that no longer matches the code |
+
+Every bug this project has shipped and fixed is written up in
+[`docs/MISTAKES.md`](docs/MISTAKES.md), with the guard that stops each one
+recurring.
 
 Building the desktop app additionally needs the [Rust toolchain](https://rustup.rs):
 

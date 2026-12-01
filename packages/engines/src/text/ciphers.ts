@@ -250,7 +250,10 @@ const PATTERNS: Record<string, RegExp> = {
 };
 
 export function extract(text: string, kind: keyof typeof PATTERNS, unique: boolean): string[] {
-  const re = PATTERNS[kind];
+  // hasOwnProperty, not a truthiness check: PATTERNS["constructor"] resolves
+  // up the prototype chain to a function, which is truthy, so a plain `if (!re)`
+  // lets an inherited key through and then quietly returns no matches.
+  const re = Object.prototype.hasOwnProperty.call(PATTERNS, kind) ? PATTERNS[kind] : undefined;
   if (!re) throw new Error(`Unknown extraction type: ${kind}`);
   const found = text.match(re) ?? [];
   return unique ? [...new Set(found)] : found;

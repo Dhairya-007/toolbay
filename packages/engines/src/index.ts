@@ -8,6 +8,7 @@ import { dataTools } from "./data/tools.ts";
 import { moreTextTools } from "./text/tools2.ts";
 import { audioTools } from "./audio/tools.ts";
 import { documentTools } from "./document/tools.ts";
+import { moreMathTools } from "./math/tools2.ts";
 
 /** Every tool, in catalog order. */
 export const ALL_TOOLS: Tool[] = [
@@ -20,6 +21,7 @@ export const ALL_TOOLS: Tool[] = [
   ...moreTextTools,
   ...audioTools,
   ...documentTools,
+  ...moreMathTools,
 ];
 
 /** The canonical registry. Surfaces filter it at startup. */
@@ -32,6 +34,7 @@ export * from "./math/tools.ts";
 export * from "./math/expr.ts";
 export * from "./math/matrix.ts";
 export * from "./math/units.ts";
+export * from "./math/numbers.ts";
 export * from "./video/tools.ts";
 export * from "./video/ffmpeg.ts";
 export * from "./raster.ts";
@@ -47,6 +50,7 @@ export * from "./data/tools.ts";
 export * from "./text/tools2.ts";
 export * from "./audio/tools.ts";
 export * from "./document/tools.ts";
+export * from "./math/tools2.ts";
 export * from "./data/time.ts";
 export * from "./data/csv.ts";
 export * from "./data/color.ts";

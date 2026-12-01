@@ -6,7 +6,7 @@
 
 **Image, video, maths and developer tools that never upload your files.**
 
-45 tools that run entirely on your own machine — in a browser tab, or as a
+83 tools that run entirely on your own machine — in a browser tab, or as a
 desktop app. No server, no account, no watermark, no file size limit.
 
 [![CI](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml)
@@ -209,9 +209,9 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 931 assertions, no test framework needed
+npm test             # 1,562 assertions, no test framework needed
 npm run typecheck
-npm run build        # builds + prerenders all 35 routes
+npm run build        # builds + prerenders all 96 routes
 ```
 
 Building the desktop app additionally needs the [Rust toolchain](https://rustup.rs):
@@ -224,7 +224,7 @@ npm run desktop:build    # produces .dmg / .exe / .AppImage
 
 ```
 packages/toolkit     The tool contract, registry, SEO records, structured data
-packages/engines     The 27 tools. Pure functions: bytes in, bytes out
+packages/engines     The 83 tools. Pure functions: bytes in, bytes out
 packages/agent       Routing, the offline planner, the Claude planner, execution
 apps/web             The site. Vite + React, prerendered to static HTML
 apps/desktop         Tauri 2 shell — the same web build plus filesystem access

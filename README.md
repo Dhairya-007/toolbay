@@ -160,7 +160,7 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 1031 assertions, no test framework needed
+npm test             # 931 assertions, no test framework needed
 npm run typecheck
 npm run build        # builds + prerenders all 35 routes
 ```

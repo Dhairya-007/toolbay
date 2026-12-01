@@ -1,7 +1,7 @@
-import { str, num, humanBytes, type Tool, type ToolResult } from "@toolbay/toolkit";
+import { bool, str, num, humanBytes, type Tool, type OutputValue, type ToolResult } from "@toolbay/toolkit";
 import {
-  atbash, binaryToText, caesar, crackCaesar, fromMorse, hexDump, hmac, morseUnsupported,
-  textToBinary, toMorse, type BinaryFormat,
+  atbash, binaryToText, caesar, crackCaesar, extract, extractKinds, findInvisible,
+  fromMorse, hexDump, hmac, morseUnsupported, textToBinary, toMorse, type BinaryFormat,
 } from "./ciphers.ts";
 
 const enc = (s: string) => new TextEncoder().encode(s);
@@ -257,6 +257,97 @@ export const hmacTool: Tool = {
   },
 };
 
+export const invisibleTool: Tool = {
+  id: "invisible-characters",
+  name: "Find Invisible Characters",
+  blurb: "Detect and strip zero-width characters - the standard way documents are secretly fingerprinted.",
+  category: "developer",
+  tags: ["privacy", "inspect"],
+  icon: "EyeOff",
+  weight: "light",
+  surfaces: ["web", "desktop"],
+  takesText: true,
+  params: [],
+  agent: {
+    verbs: ["invisible characters", "zero width", "hidden characters", "strip invisible", "watermark text"],
+    description: "Finds and removes zero-width and bidirectional control characters from text.",
+    consumes: [""],
+  },
+  async run(input): Promise<ToolResult> {
+    const src = need(input.text, "Paste the text to check.");
+    const r = findInvisible(src);
+
+    const values: OutputValue[] = [
+      { label: "Invisible characters found", value: r.total === 0 ? "none" : String(r.total) },
+    ];
+    for (const f of r.found) {
+      values.push({ label: `${f.name} (${f.code})`, value: `${f.count} occurrence${f.count === 1 ? "" : "s"} at ${f.positions.join(", ")}${f.count > 20 ? "..." : ""}` });
+    }
+    if (r.total > 0) values.push({ label: "Cleaned text", value: `${r.cleaned.length} characters`, detail: r.cleaned });
+
+    return {
+      files: r.total > 0 ? [{ name: "cleaned.txt", type: "text/plain", bytes: enc(r.cleaned) }] : [],
+      values,
+      summary: r.total === 0 ? "No invisible characters - the text is clean." : `Found and removed ${r.total} invisible characters.`,
+      notes: [
+        "Zero-width characters are the standard way to fingerprint a document: give each recipient a different invisible pattern and any leak identifies itself. If you received a sensitive document and intend to quote it, check it here first.",
+        "They also arrive by accident from word processors and break string comparisons in ways that are almost impossible to spot by eye.",
+      ],
+    };
+  },
+};
+
+export const extractTool: Tool = {
+  id: "extract-from-text",
+  name: "Extract Emails, URLs & More",
+  blurb: "Pull every email, URL, IP address, date, hashtag or colour out of a block of text.",
+  category: "text",
+  tags: ["inspect"],
+  icon: "ListFilter",
+  weight: "light",
+  surfaces: ["web", "desktop"],
+  takesText: true,
+  params: [
+    {
+      kind: "select", id: "kind", label: "Extract", default: "emails",
+      options: [
+        { value: "emails", label: "Email addresses" }, { value: "urls", label: "URLs" },
+        { value: "ipv4", label: "IPv4 addresses" }, { value: "numbers", label: "Numbers" },
+        { value: "hashtags", label: "Hashtags" }, { value: "mentions", label: "@mentions" },
+        { value: "dates", label: "Dates" }, { value: "hexColors", label: "Hex colours" },
+      ],
+    },
+    { kind: "toggle", id: "unique", label: "Remove duplicates", default: true },
+    { kind: "toggle", id: "sorted", label: "Sort the results", default: false },
+  ],
+  agent: {
+    verbs: ["extract emails", "find urls", "extract links", "pull out addresses", "scrape text"],
+    description: "Extracts emails, URLs, IP addresses, numbers, dates, hashtags or hex colours from text.",
+    asks: ["kind"],
+    consumes: [""],
+  },
+  async run(input, params): Promise<ToolResult> {
+    const src = need(input.text, "Paste the text to search.");
+    const kind = str(params, "kind");
+    if (!extractKinds.includes(kind)) throw new Error(`Unknown type: ${kind}`);
+    let found = extract(src, kind as Parameters<typeof extract>[1], bool(params, "unique"));
+    if (bool(params, "sorted")) found = found.sort((a, b) => a.localeCompare(b, "en", { numeric: true }));
+    const out = found.join("\n");
+
+    return {
+      files: found.length ? [{ name: `${kind}.txt`, type: "text/plain", bytes: enc(out) }] : [],
+      values: [
+        { label: "Found", value: `${found.length} ${kind}` },
+        ...(found.length ? [{ label: "Results", value: `${found.length} items`, detail: out }] : []),
+      ],
+      summary: found.length === 0 ? `No ${kind} found.` : `Found ${found.length} ${kind}.`,
+      notes: kind === "emails"
+        ? ["The pattern is deliberately permissive. Fully validating an email address by regular expression is famously impossible - the only real test is sending one."]
+        : undefined,
+    };
+  },
+};
+
 export const cipherTools: Tool[] = [
-  cipherTool, morseTool, binaryTool, hexDumpTool, hmacTool,
+  cipherTool, morseTool, binaryTool, hexDumpTool, hmacTool, invisibleTool, extractTool,
 ];

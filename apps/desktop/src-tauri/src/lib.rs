@@ -45,11 +45,16 @@ fn list_media(folder: String, recursive: bool) -> Result<Vec<FolderEntry>, Strin
 
     let mut out = Vec::new();
     collect(&root, recursive, 0, &mut out).map_err(|e| e.to_string())?;
-    out.sort_by(|a, b| a.name.to_lowercase().cmp(&b.name.to_lowercase()));
+    out.sort_by_key(|a| a.name.to_lowercase());
     Ok(out)
 }
 
-fn collect(dir: &Path, recursive: bool, depth: u8, out: &mut Vec<FolderEntry>) -> std::io::Result<()> {
+fn collect(
+    dir: &Path,
+    recursive: bool,
+    depth: u8,
+    out: &mut Vec<FolderEntry>,
+) -> std::io::Result<()> {
     // A hard depth cap, so a symlink loop cannot hang the app.
     if depth > 6 {
         return Ok(());
@@ -105,7 +110,8 @@ fn write_output(path: String, bytes: Vec<u8>, overwrite: bool) -> Result<String,
     }
 
     if let Some(parent) = target.parent() {
-        fs::create_dir_all(parent).map_err(|e| format!("Could not create {}: {e}", parent.display()))?;
+        fs::create_dir_all(parent)
+            .map_err(|e| format!("Could not create {}: {e}", parent.display()))?;
     }
 
     fs::write(&target, bytes).map_err(|e| format!("Could not write {}: {e}", target.display()))?;
@@ -132,7 +138,11 @@ fn capabilities() -> Capabilities {
     let candidates: &[&str] = if cfg!(target_os = "windows") {
         &["ffmpeg.exe"]
     } else {
-        &["/opt/homebrew/bin/ffmpeg", "/usr/local/bin/ffmpeg", "/usr/bin/ffmpeg"]
+        &[
+            "/opt/homebrew/bin/ffmpeg",
+            "/usr/local/bin/ffmpeg",
+            "/usr/bin/ffmpeg",
+        ]
     };
 
     let found = candidates.iter().find(|p| Path::new(p).exists());

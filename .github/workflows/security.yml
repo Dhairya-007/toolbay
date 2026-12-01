@@ -2,7 +2,9 @@ name: Security
 
 on:
   push:
-    branches: [main]
+    # This repository's default branch is master. Listing both keeps
+    # the workflow working if it is ever renamed.
+    branches: [master, main]
   pull_request:
   schedule:
     # Weekly, so a newly-disclosed advisory in a dependency surfaces even when

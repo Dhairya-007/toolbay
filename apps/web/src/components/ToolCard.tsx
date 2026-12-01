@@ -5,7 +5,7 @@ import type { Tool } from "@toolbay/toolkit";
  * A tool in a list, not a card.
  *
  * The catalog was a grid of bordered, tinted, rounded boxes - which is the
- * template look, and also wasteful: 27 cards is a wall of chrome around very
+ * template look, and also wasteful: 83 cards is a wall of chrome around very
  * little text. A ruled list reads faster, scans like an index, and lets the
  * tool names sit at a size you can actually read.
  */

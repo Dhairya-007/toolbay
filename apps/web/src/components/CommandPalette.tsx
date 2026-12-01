@@ -6,7 +6,7 @@ import type { Tool } from "@toolbay/toolkit";
 /**
  * Jump to any tool with Cmd+K.
  *
- * At fifty-five tools, browsing is the slow path. Someone who knows they want
+ * At eighty-three tools, browsing is the slow path. Someone who knows they want
  * the JWT decoder should not have to find the right segment first - they
  * should type three letters and press Enter.
  *

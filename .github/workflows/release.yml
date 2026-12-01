@@ -1,0 +1,94 @@
+name: Release
+
+# Builds the installers people download: .dmg for macOS (both architectures),
+# .exe for Windows, .AppImage for Linux. Tag a version to publish:
+#
+#   git tag v0.1.0 && git push origin v0.1.0
+#
+# The job creates a draft release so you can write the notes before it goes
+# public. Publish it in the GitHub UI when you are ready.
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: ${{ matrix.label }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-latest
+            target: aarch64-apple-darwin
+            label: macOS (Apple Silicon)
+          - platform: macos-latest
+            target: x86_64-apple-darwin
+            label: macOS (Intel)
+          - platform: ubuntu-22.04
+            target: x86_64-unknown-linux-gnu
+            label: Linux
+          - platform: windows-latest
+            target: x86_64-pc-windows-msvc
+            label: Windows
+
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: apps/desktop/src-tauri
+          key: ${{ matrix.target }}
+
+      - name: Linux build dependencies
+        if: matrix.platform == 'ubuntu-22.04'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      - name: Install
+        run: npm ci
+
+      - name: Build the web UI
+        run: npm run build
+
+      # tauri-action builds the bundle and uploads it to the release. The app
+      # is unsigned: signing needs an Apple Developer certificate and a Windows
+      # EV certificate, which cost money. Add the secrets below when you have
+      # them and the warnings on install go away.
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          # APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          # APPLE_SIGNING_IDENTITY: ${{ secrets.APPLE_SIGNING_IDENTITY }}
+          # APPLE_ID: ${{ secrets.APPLE_ID }}
+          # APPLE_PASSWORD: ${{ secrets.APPLE_PASSWORD }}
+          # APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        with:
+          projectPath: apps/desktop
+          tagName: ${{ github.ref_name }}
+          releaseName: "Toolbay ${{ github.ref_name }}"
+          releaseBody: |
+            Offline image, video and maths tools. Nothing is uploaded.
+
+            Pick the download for your platform below. The builds are unsigned,
+            so macOS and Windows will warn you on first launch - right-click and
+            Open on macOS, or More info then Run anyway on Windows.
+          releaseDraft: true
+          prerelease: false
+          args: --target ${{ matrix.target }}

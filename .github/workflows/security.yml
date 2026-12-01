@@ -1,0 +1,88 @@
+name: Security
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, so a newly-disclosed advisory in a dependency surfaces even when
+    # nobody has pushed. Monday 06:00 UTC.
+    - cron: "0 6 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  codeql:
+    name: CodeQL
+    runs-on: ubuntu-latest
+    permissions:
+      security-events: write
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        with:
+          languages: javascript-typescript
+          queries: security-and-quality
+      - uses: github/codeql-action/analyze@v3
+
+  audit:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: npm audit
+        run: npm audit --audit-level=high
+
+  cargo-audit:
+    name: Rust advisories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit --file apps/desktop/src-tauri/Cargo.lock
+        continue-on-error: true
+
+  no-network-in-engines:
+    name: Assert the engines make no network calls
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # The product's central claim is that your files never leave the device.
+      # A stray fetch() in a tool engine would break that silently, and no test
+      # would catch it. So the claim is enforced here as a build rule.
+      #
+      # Two allowances, both deliberate and both documented in PRIVACY:
+      #   - packages/agent/src/model.ts talks to the Anthropic API when the
+      #     user supplies their own key. It never sends file bytes.
+      #   - the ffmpeg loader fetches the WASM binary from a CDN on first use.
+      - name: Scan for network calls in tool engines
+        run: |
+          set -euo pipefail
+          if grep -rnE '\b(fetch|XMLHttpRequest|WebSocket|navigator\.sendBeacon)\s*\(' \
+               packages/engines/src packages/toolkit/src \
+               --include='*.ts' | grep -v 'video/ffmpeg.ts'; then
+            echo "::error::A tool engine makes a network call. Files must never leave the device."
+            exit 1
+          fi
+          echo "No network calls in the tool engines."
+
+      - name: Assert no analytics or tracking scripts
+        run: |
+          set -euo pipefail
+          # Match product domains and call signatures, not bare English words:
+          # an earlier version matched the word "plausible" in a code comment.
+          if grep -rniE 'google-analytics\.com|googletagmanager\.com|gtag\(|mixpanel\.|segment\.(com|io)|static\.hotjar|plausible\.io|posthog\.(com|init)|fbq\(|clarity\.ms' \
+               apps/web/src apps/web/index.html apps/web/public packages 2>/dev/null; then
+            echo "::error::Tracking script found. The site claims to have none."
+            exit 1
+          fi
+          echo "No tracking scripts."

@@ -1,0 +1,29 @@
+{
+  "name": "toolbay",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Offline-first tool platform. Image, video and math tools that run entirely on your machine.",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @toolbay/web",
+    "build": "npm run build -w @toolbay/web",
+    "preview": "npm run preview -w @toolbay/web",
+    "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
+    "test": "node tests/run.mjs",
+    "desktop:dev": "npm run tauri:dev -w @toolbay/desktop",
+    "desktop:build": "npm run tauri:build -w @toolbay/desktop"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2"
+  },
+  "allowScripts": {
+    "esbuild@0.25.12": true,
+    "fsevents@2.3.3": true
+  }
+}

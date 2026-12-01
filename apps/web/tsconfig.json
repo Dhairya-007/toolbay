@@ -1,0 +1,13 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@toolbay/toolkit": ["../../packages/toolkit/src/index.ts"],
+      "@toolbay/engines": ["../../packages/engines/src/index.ts"],
+      "@toolbay/agent": ["../../packages/agent/src/index.ts"]
+    },
+    "baseUrl": "."
+  },
+  "include": ["src", "scripts", "vite.config.ts"]
+}

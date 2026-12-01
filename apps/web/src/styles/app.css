@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+/*
+ * One palette, defined once. The site is dark by default because the tools
+ * display user images and video, and a dark chrome keeps the content the
+ * brightest thing on screen.
+ */
+@theme {
+  --color-ink-950: #07090c;
+  --color-ink-900: #0b0f14;
+  --color-ink-850: #10151c;
+  --color-ink-800: #151b24;
+  --color-ink-700: #1e2733;
+  --color-ink-600: #2a3542;
+  --color-ink-400: #5b6b7d;
+  --color-ink-300: #8798a8;
+  --color-ink-200: #b6c2cd;
+  --color-ink-100: #dde4ea;
+
+  --color-accent-400: #5eead4;
+  --color-accent-500: #2dd4bf;
+  --color-accent-600: #14b8a6;
+
+  --color-violet-soft: #a78bfa;
+  --color-amber-soft: #fbbf24;
+  --color-sky-soft: #38bdf8;
+  --color-emerald-soft: #34d399;
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, monospace;
+}
+
+html {
+  color-scheme: dark;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-ink-900);
+  color: var(--color-ink-100);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* A faint grid, so large empty areas do not read as a loading failure. */
+.bg-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+/* Focus rings matter more than usual here: the tools are keyboard-driven. */
+:focus-visible {
+  outline: 2px solid var(--color-accent-500);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Range inputs are the primary control on half the tools, so they get styled
+   rather than left to the browser default, which is unusable on dark. */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 1.25rem;
+  background: transparent;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-runnable-track {
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--color-ink-700);
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  margin-top: -0.35rem;
+  height: 1rem;
+  width: 1rem;
+  border-radius: 999px;
+  background: var(--color-accent-500);
+  border: 2px solid var(--color-ink-900);
+  box-shadow: 0 0 0 1px var(--color-accent-600);
+}
+input[type="range"]::-moz-range-track {
+  height: 0.3rem;
+  border-radius: 999px;
+  background: var(--color-ink-700);
+}
+input[type="range"]::-moz-range-thumb {
+  height: 1rem;
+  width: 1rem;
+  border: 2px solid var(--color-ink-900);
+  border-radius: 999px;
+  background: var(--color-accent-500);
+}

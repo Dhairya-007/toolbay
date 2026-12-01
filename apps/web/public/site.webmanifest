@@ -1,0 +1,10 @@
+{
+  "name": "Toolbay",
+  "short_name": "Toolbay",
+  "description": "Image, video and maths tools that never upload your files.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b0f14",
+  "theme_color": "#0b0f14",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}

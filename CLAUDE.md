@@ -24,6 +24,38 @@ hard invariant:
 - If a change makes a claim on the privacy page untrue, fix the page in the same
   change or do not make the change.
 
+## Security rules (non-negotiable)
+
+These are enforced by `scripts/check-secrets.mjs`, which runs as a pre-commit
+hook and again in CI. Do not disable either, and do not commit with
+`--no-verify`.
+
+1. **No secret ever enters the repository.** Not a key, not a token, not a
+   `.env`, not a private key, not a `.npmrc`. If one is needed to run
+   something, it is passed at runtime or read from the environment, never
+   written to a tracked file.
+2. **No secret is ever persisted in the app.** The agent API key is a
+   module-level variable in `packages/agent/src/model.ts` and must stay one.
+   It was in `localStorage` once: that writes someone else's secret to their
+   disk where any script on the origin can read it back. The only permitted
+   persistent write in the whole project is the theme preference in
+   `apps/web/src/lib/theme.ts`.
+3. **Ship no key of our own.** The project must work with zero credentials.
+   Nothing reads an API key at build time, so a deployment can never bill its
+   visitors' usage to the author.
+4. **No absolute home paths** (`/Users/...`, `/home/...`) in tracked files -
+   they leak the author's username.
+5. **Before every commit, run the check.** `npm run check:secrets` scans every
+   tracked file; the hook scans what is staged. If a finding is genuinely
+   safe, mark that line `toolbay-allow-secret` so the exception is visible and
+   greppable - never widen the patterns to make a finding disappear.
+6. **A key that reached a remote is burned.** Rotate it first, then clean the
+   history. Deleting the line in a later commit does not help: the object is
+   still fetchable.
+
+When adding anything that touches credentials, storage, network calls or the
+CSP, re-read this list and the `privacy-auditor` agent in `.claude/agents/`.
+
 ## Architecture
 
 ```

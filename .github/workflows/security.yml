@@ -51,6 +51,31 @@ jobs:
       - run: cargo audit --file apps/desktop/src-tauri/Cargo.lock
         continue-on-error: true
 
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history, so a secret added in an earlier commit and removed
+          # later is still found - it remains retrievable from the objects.
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Scan tracked files
+        run: node scripts/check-secrets.mjs --all
+      - name: Scan the whole history
+        run: |
+          set -euo pipefail
+          # Known key formats only. An entropy sweep over every historical diff
+          # produces too much noise to act on.
+          if git log --all -p | grep -nE 'sk-ant-[A-Za-z0-9_-]{15,}|\bAKIA[0-9A-Z]{16}\b|\bgh[pousr]_[A-Za-z0-9]{30,}\b|\bgithub_pat_[A-Za-z0-9_]{50,}\b|-----BEGIN [A-Z ]*PRIVATE KEY-----'; then
+            echo "::error::A credential appears in the git history. Rotate it, then rewrite history."
+            exit 1
+          fi
+          echo "History is clean."
+
   no-network-in-engines:
     name: Assert the engines make no network calls
     runs-on: ubuntu-latest

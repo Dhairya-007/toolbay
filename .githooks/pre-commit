@@ -1,0 +1,17 @@
+#!/bin/sh
+# Blocks a commit that would introduce a secret.
+#
+# Lives in the repository (not .git/hooks) so it is version-controlled and
+# every clone gets it. `npm install` points git at this directory via the
+# prepare script; `npm run hooks:install` does it by hand.
+#
+# It can be bypassed with --no-verify, which is why CI runs the same check.
+# The hook is the useful one though: a key that reaches a public repository is
+# already scraped, and rotating it is the only remedy.
+
+if ! command -v node >/dev/null 2>&1; then
+  echo "pre-commit: node not found, skipping the secret scan." >&2
+  exit 0
+fi
+
+node scripts/check-secrets.mjs || exit 1

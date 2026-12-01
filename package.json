@@ -17,7 +17,10 @@
     "typecheck": "tsc --noEmit -p apps/web/tsconfig.json",
     "test": "node tests/run.mjs",
     "desktop:dev": "npm run tauri:dev -w @toolbay/desktop",
-    "desktop:build": "npm run tauri:build -w @toolbay/desktop"
+    "desktop:build": "npm run tauri:build -w @toolbay/desktop",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
+    "hooks:install": "git config core.hooksPath .githooks",
+    "check:secrets": "node scripts/check-secrets.mjs --all"
   },
   "devDependencies": {
     "typescript": "^5.7.2"

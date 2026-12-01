@@ -48,6 +48,22 @@ line needs a comment to say what it does, rename something instead. Where a
 non-obvious choice was made (partial pivoting, two-pass GIF palettes, stream
 copy versus re-encode), leave a note explaining the trade-off.
 
+## Secrets
+
+A pre-commit hook scans staged changes and refuses anything that looks like a
+credential. `npm install` wires it up; `npm run hooks:install` does it by hand
+if you skipped install scripts. CI runs the same scan over every tracked file
+and over the whole history.
+
+If it flags something that is genuinely safe - documentation showing the shape
+of a key, for instance - mark that line `toolbay-allow-secret` rather than
+loosening the patterns. The marker is greppable, so the exceptions stay
+reviewable.
+
+Never commit with `--no-verify`. A key that reaches a public repository is
+scraped within minutes; rotating it is the only remedy, and deleting the line
+afterwards does not remove it from the objects.
+
 ## Pull requests
 
 Keep them focused — one tool, or one fix. Say what you changed and why, and

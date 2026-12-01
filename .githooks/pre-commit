@@ -1,5 +1,6 @@
 #!/bin/sh
-# Blocks a commit that would introduce a secret.
+# Blocks a commit that would introduce a secret, an ambiguous star-export, or
+# non-ASCII characters in a shader.
 #
 # Lives in the repository (not .git/hooks) so it is version-controlled and
 # every clone gets it. `npm install` points git at this directory via the
@@ -15,3 +16,13 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 node scripts/check-secrets.mjs || exit 1
+
+# Two more checks whose failures are silent at runtime, so the commit is the
+# last cheap place to catch them. Both are fast - they read files and never
+# build or run anything.
+#
+# check:counts is deliberately NOT here. It imports the registry and would add
+# a second of startup to every commit, and a stale number in the README is not
+# worth that; CI covers it.
+node scripts/check-exports.mjs || exit 1
+node scripts/check-ascii.mjs || exit 1

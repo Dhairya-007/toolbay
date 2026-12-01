@@ -13,7 +13,7 @@ export function ToolRow({ tool, index }: { tool: Tool; index?: number }) {
   return (
     <Link
       to={`/tools/${tool.id}`}
-      className="rule-b group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 py-5 transition-colors sm:grid-cols-[3rem_minmax(0,14rem)_1fr_auto] sm:gap-x-8"
+      className="rule-b row-sweep group grid grid-cols-[2.5rem_1fr] items-baseline gap-x-4 py-5 sm:grid-cols-[3rem_minmax(0,14rem)_1fr_auto] sm:gap-x-8"
     >
       <span className="t-data text-ink-faint">
         {index !== undefined ? String(index + 1).padStart(2, "0") : ""}

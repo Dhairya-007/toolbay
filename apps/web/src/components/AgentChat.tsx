@@ -361,7 +361,8 @@ export function AgentChat() {
                 className="field t-data"
               />
               <p className="text-[0.75rem] leading-relaxed text-ink-faint">
-                Stored only in this browser. There is no server to send it to.
+                Held in memory for this tab only &mdash; never written to disk, so a refresh
+                clears it. There is no server to send it to.
               </p>
               <div className="flex gap-2">
                 <button type="submit" className="btn btn-primary text-[0.875rem]">Save</button>

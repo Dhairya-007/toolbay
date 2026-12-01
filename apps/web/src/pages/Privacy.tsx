@@ -42,10 +42,16 @@ export function Privacy() {
           <section>
             <h2 className="t-label">What we store</h2>
             <p className="mt-5 leading-relaxed">
-              Nothing on a server, because there is no server &mdash; the site is static files on a
-              CDN. In your own browser&rsquo;s local storage we keep one thing, and only if you add
-              it: an Anthropic API key for the agents. You can remove it from the agents page at any
-              time.
+              Nothing on a server, because there is no server &mdash; the site is static files on
+              a CDN. In your browser we store exactly one thing: whether you chose the light or
+              dark theme. No cookies, no analytics, no identifiers, nothing about you or your
+              files.
+            </p>
+            <p className="mt-4 leading-relaxed">
+              That includes the optional API key for the agents. It is held in memory for as long as
+              the tab is open and is never written to disk, so a refresh clears it. Persisting other
+              people&rsquo;s secrets to disk, where any script on the page could read them back,
+              would contradict the rest of this page.
             </p>
             <p className="mt-4 leading-relaxed">
               There is no analytics script, no tracking pixel, and no cookie banner &mdash; because

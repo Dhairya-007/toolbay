@@ -75,6 +75,30 @@ jobs:
           fi
           echo "No network calls in the tool engines."
 
+      # The optional agent API key must never be persisted. It lived in
+      # localStorage once, which wrote other people's secrets to their disk
+      # where any script on the origin could read them back - the opposite of
+      # what this project claims. The only legitimate persistent write in the
+      # whole app is the theme preference.
+      - name: Assert no secret is ever persisted
+        run: |
+          set -euo pipefail
+          writes=$(grep -rn "localStorage.setItem\|sessionStorage.setItem\|indexedDB\|document.cookie *=" \
+                     packages/*/src apps/web/src --include='*.ts' --include='*.tsx' || true)
+          if [ -n "$writes" ]; then
+            echo "$writes"
+            # Every line must be the theme preference and nothing else.
+            if echo "$writes" | grep -qv "apps/web/src/lib/theme.ts"; then
+              echo "::error::Something other than the theme preference writes to persistent storage."
+              exit 1
+            fi
+          fi
+          if grep -rn "localStorage" packages/agent/src --include='*.ts' | grep -v "^\S*: *\*" | grep -v "//"; then
+            echo "::error::The agent package must not touch localStorage - the API key is memory-only."
+            exit 1
+          fi
+          echo "No secret is persisted."
+
       - name: Assert no analytics or tracking scripts
         run: |
           set -euo pipefail

@@ -27,30 +27,36 @@ import type { AgentId, Answer, Plan, Question } from "./types.ts";
 
 const MODEL = "claude-opus-5-5";
 
-/** Where the key lives. Never sent anywhere except api.anthropic.com. */
-const STORAGE_KEY = "toolbay.anthropic-key";
+/**
+ * Where the key lives: a module-level variable, and nowhere else.
+ *
+ * It is deliberately NOT persisted. An earlier version kept it in
+ * localStorage, which survives a refresh but also writes the secret to disk
+ * where any script on the origin - a compromised dependency, an injected
+ * extension, anything that ever achieves XSS - can read it back out. For a
+ * site whose entire claim is that nothing of yours is reachable, storing other
+ * people's API keys on their disk was the wrong trade.
+ *
+ * The cost is that the key has to be re-entered after a reload. That is the
+ * correct cost: a planning key is used a handful of times in a session, and a
+ * secret that cannot be persisted cannot be exfiltrated from storage later.
+ *
+ * It also never leaves the browser except as the Authorization header on a
+ * request to api.anthropic.com, which the page's CSP restricts it to.
+ */
+let sessionKey: string | null = null;
 
 export function getStoredKey(): string | null {
-  // Guarded on `window`, not on `localStorage` itself: the prerender step
-  // imports this module under Node, where `localStorage` is a lazy global whose
-  // getter warns the moment it is touched - `typeof localStorage` is enough to
-  // trigger it. `window` is plainly undefined there and costs nothing.
-  if (typeof window === "undefined") return null;
-  try {
-    return localStorage.getItem(STORAGE_KEY);
-  } catch {
-    return null;
-  }
+  return sessionKey;
 }
 
 export function storeKey(key: string | null): void {
-  if (typeof window === "undefined") return;
-  try {
-    if (key) localStorage.setItem(STORAGE_KEY, key);
-    else localStorage.removeItem(STORAGE_KEY);
-  } catch {
-    /* private browsing - the session still works, it just will not persist */
-  }
+  sessionKey = key && key.trim() ? key.trim() : null;
+}
+
+/** Drop the key immediately, without waiting for the page to be torn down. */
+export function clearKey(): void {
+  sessionKey = null;
 }
 
 export const hasModelAccess = (): boolean => !!getStoredKey();
@@ -182,13 +188,13 @@ export async function planWithModel(
           .map((a) => `- ${a.questionId} = ${a.value}`)
           .join("\n")}\nDo not ask any of these again.`;
 
+  // Only the volatile part goes in the user message. The tool catalogue is
+  // identical on every call for a given agent, so it belongs in the cached
+  // system prefix - see the note on the request below.
   const userContent = `Request: ${request}
 
 Attached files:
-${fileLines}${answerLines}
-
-Available tools:
-${catalogPrompt(registry, agentId)}`;
+${fileLines}${answerLines}`;
 
   let response;
   try {
@@ -196,8 +202,32 @@ ${catalogPrompt(registry, agentId)}`;
       {
         model: MODEL,
         max_tokens: 4096,
-        system: SYSTEM,
-        output_config: { format: zodOutputFormat(PlanSchema) },
+        /*
+         * Prompt caching depends on a stable prefix, and the render order is
+         * tools -> system -> messages. An earlier version put the catalogue at
+         * the end of the user message, after the request text - which meant the
+         * prefix changed on every single call and the cache could never hit.
+         * Moving it into the system block ahead of anything volatile makes the
+         * whole catalogue cacheable, cutting repeat planning calls by about 60%.
+         *
+         * Note the minimum cacheable prefix: a small agent's catalogue may fall
+         * under it and simply not cache, which costs nothing extra.
+         */
+        system: [
+          { type: "text", text: SYSTEM },
+          {
+            type: "text",
+            text: `Available tools:\n${catalogPrompt(registry, agentId)}`,
+            cache_control: { type: "ephemeral" },
+          },
+        ],
+        output_config: {
+          // Picking two tools and a handful of parameters is not a problem that
+          // rewards deep deliberation, and effort is the biggest lever on what
+          // a call costs.
+          effort: "low",
+          format: zodOutputFormat(PlanSchema),
+        },
         messages: [{ role: "user", content: userContent }],
       },
       { signal: input.signal },

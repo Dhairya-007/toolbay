@@ -20,3 +20,7 @@ export * from "./math/units.ts";
 export * from "./video/tools.ts";
 export * from "./video/ffmpeg.ts";
 export * from "./raster.ts";
+export * from "./text/json.ts";
+export * from "./text/encoding.ts";
+export * from "./text/hash.ts";
+export * from "./text/qr.ts";

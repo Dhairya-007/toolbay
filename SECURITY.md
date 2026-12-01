@@ -63,7 +63,9 @@ up something more valuable.
 - **Agent planning sends request text and filenames to Anthropic** when you
   supply your own API key. It never sends file contents. Without a key, no
   network request is made at all.
-- **The API key is stored in browser local storage**, which is readable by any
-  script running on the same origin. There is no server to hold it instead.
-  Treat it as you would any key pasted into a browser, and prefer a key scoped
-  to a low spend limit.
+- **The optional API key is held in memory only.** It is never written to
+  localStorage, a cookie, or any other persistent store, so it cannot be read
+  back off disk later and a refresh clears it. While the tab is open it is a
+  JavaScript variable like any other, so anything that achieves script
+  execution on the page could still read it — prefer a key with a low spend
+  limit, as you would for anything pasted into a browser.

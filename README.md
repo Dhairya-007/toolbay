@@ -127,8 +127,8 @@ never more than four. You see the full plan before anything touches a file.
 entirely on your device, so the feature does not evaporate when you are offline.
 Add an Anthropic key and Claude plans instead, which handles vaguer requests —
 your request text and filenames go to Anthropic, **never your file contents**,
-and the key lives in your browser's local storage because there is nowhere else
-to put it.
+and the key is held in memory for the tab only — never written to disk, so a
+refresh clears it.
 
 ## Quick start
 

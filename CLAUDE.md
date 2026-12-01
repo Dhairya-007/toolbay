@@ -17,6 +17,10 @@ hard invariant:
 - The two documented exceptions are the ffmpeg WASM fetch and, when the user
   supplies their own key, agent planning — which sends request text and
   filenames, never file bytes.
+- **Never persist a secret.** The agent API key is a module-level variable and
+  must stay one. It was in localStorage once; writing other people's keys to
+  their disk contradicts everything else this project claims. No cookies, no
+  localStorage, no IndexedDB anywhere in the app.
 - If a change makes a claim on the privacy page untrue, fix the page in the same
   change or do not make the change.
 

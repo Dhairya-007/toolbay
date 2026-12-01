@@ -1,6 +1,8 @@
 import { Link, NavLink, useLocation } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { BRAND } from "@toolbay/toolkit";
+import { Reveal, RevealHeading } from "./Reveal.tsx";
+import { ThemeToggle } from "./ThemeToggle.tsx";
 
 const NAV = [
   { to: "/tools", label: "Tools" },
@@ -74,6 +76,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           </nav>
 
           <div className="ml-auto flex items-center gap-5">
+            <ThemeToggle />
             <a
               href={BRAND.repoUrl}
               target="_blank"
@@ -225,9 +228,17 @@ export function Hero({
   return (
     <div className="rule-b">
       <div className="mx-auto max-w-[76rem] px-6 pb-16 pt-14 sm:pt-20 lg:px-10">
-        {index && <p className="t-label mb-7">{index}</p>}
-        <h1 className="t-display max-w-[16ch]">{title}</h1>
-        {lead && <p className="t-lead measure-wide mt-7">{lead}</p>}
+        {index && (
+          <Reveal as="p" className="t-label mb-7">
+            {index}
+          </Reveal>
+        )}
+        <RevealHeading lines={[title]} className="t-display max-w-[16ch]" />
+        {lead && (
+          <Reveal delay={160}>
+            <p className="t-lead measure-wide mt-7">{lead}</p>
+          </Reveal>
+        )}
         {children}
       </div>
     </div>

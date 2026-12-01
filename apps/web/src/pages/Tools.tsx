@@ -3,6 +3,8 @@ import { Link, useParams } from "react-router-dom";
 import { BRAND, catalogLd, type Category } from "@toolbay/toolkit";
 import { registry } from "@toolbay/engines";
 import { ToolRow } from "../components/ToolCard.tsx";
+import { PinnedRail } from "../components/PinnedRail.tsx";
+import { Reveal } from "../components/Reveal.tsx";
 import { useSeo } from "../lib/seo.ts";
 
 const CATEGORY_COPY: Record<Category, { title: string; blurb: string; keywords: string[] }> = {
@@ -93,6 +95,38 @@ export function Tools() {
         </div>
       </div>
 
+      {/* A pinned band that travels sideways as you scroll past it. Only on
+          the unfiltered index: on a filtered view people are looking for
+          something specific and a scroll-length detour would be in the way. */}
+      {grouped && (
+        <PinnedRail className="rule-b hidden lg:block">
+          {registry.categories().map((c) => {
+            const tools = registry.byCategory(c);
+            return (
+              <section
+                key={c}
+                className="flex h-[76vh] w-[86vw] shrink-0 flex-col justify-between border-r border-rule px-14 py-16"
+              >
+                <div>
+                  <p className="t-label">{tools.length} tools</p>
+                  <h2 className="t-display mt-6 capitalize">{c}</h2>
+                  <p className="t-lead measure mt-6">{CATEGORY_COPY[c].blurb}</p>
+                </div>
+                <ul className="t-data grid max-w-3xl grid-cols-2 gap-x-10 gap-y-1 sm:grid-cols-3">
+                  {tools.map((t) => (
+                    <li key={t.id}>
+                      <Link to={`/tools/${t.id}`} className="link-wipe text-ink-muted hover:text-accent">
+                        {t.name}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </PinnedRail>
+      )}
+
       <div className="mx-auto max-w-[76rem] px-6 py-14 lg:px-10">
         {shown.length === 0 ? (
           <p className="text-ink-muted">
@@ -105,13 +139,15 @@ export function Tools() {
           <div className="space-y-20">
             {registry.categories().map((c) => (
               <section key={c} id={c}>
-                <div className="rule-b-strong flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 pb-3">
+                <Reveal className="rule-draw flex flex-wrap items-baseline justify-between gap-x-8 gap-y-2 pb-3">
                   <h2 className="t-head capitalize">{c}</h2>
                   <p className="measure text-[0.9375rem] text-ink-muted">{CATEGORY_COPY[c].blurb}</p>
-                </div>
+                </Reveal>
                 <div>
                   {registry.byCategory(c).map((t, i) => (
-                    <ToolRow key={t.id} tool={t} index={i} />
+                    <Reveal key={t.id} delay={Math.min(i, 8) * 45}>
+                      <ToolRow tool={t} index={i} />
+                    </Reveal>
                   ))}
                 </div>
               </section>
@@ -120,7 +156,9 @@ export function Tools() {
         ) : (
           <div>
             {shown.map((t, i) => (
-              <ToolRow key={t.id} tool={t} index={i} />
+              <Reveal key={t.id} delay={Math.min(i, 8) * 45}>
+                <ToolRow tool={t} index={i} />
+              </Reveal>
             ))}
           </div>
         )}

@@ -49,6 +49,51 @@ being unable to *write* a real one. Reaching for a null prototype solves the
 first and does nothing for the second, because the problem moves to whatever
 copies the object out.
 
+### A vacuous test hid the bug it was written for
+
+A fixture for the flatten round trip was written as an object literal:
+
+    { "constructor": 1, "__proto__": 2 }
+
+In an object literal `__proto__` is the prototype setter, not a key. That
+object has no `__proto__` property - `Object.keys` returns `["constructor"]` -
+so the assertion passed while testing nothing.
+
+It was hiding a real defect. `flattenJson` wrote `out[path] = value` and
+`unflattenJson` wrote `node[step.key] = value`; both assign, so both lost a
+`__proto__` key, as did the key-sorting helpers in two tools. Building the
+fixture with `JSON.parse`, which does create a real own key, failed four
+assertions immediately.
+
+**Fix:** one exported `setJsonKey` using `defineProperty`, used everywhere an
+object is keyed by document content.
+**Guard:** `tests/formats.test.mjs` asserts the key survives the parser, the
+writer, flatten, and all four tools end to end - not just the module.
+**Lesson:** CodeQL found this, not the test suite, via "Values of type number
+cannot be used as prototypes". A test that cannot fail is indistinguishable
+from a test that passes, which is the same lesson as the `check-exports` entry
+above - and this is the third appearance of the prototype family in this file.
+Fixing one call site never helps; the next object built by assignment has it
+again.
+
+### Measured a ReDoS alert and this time it was real
+
+CodeQL flagged the YAML number pattern `\d+\.?\d*` as a polynomial ReDoS: two
+variable-length digit runs either side of an optional dot, so a long all-digit
+string that fails to match makes the engine try every split.
+
+Measured, as the `fromMorse` entry below says to: 6.0ms at 2,000 characters,
+90.9ms at 8,000, 367.4ms at 16,000. Four times the work for twice the input.
+
+**Fix:** require the dot inside the optional group - `\d+(?:\.\d*)?` - which
+removes the ambiguity. Identical answers on seventeen probes, flat at 0.1ms at
+every size.
+**Lesson:** the `fromMorse` finding measured linear and was rewritten only for
+clarity. This one measured quadratic. The alert text was the same in both
+cases, and measuring is the only thing that distinguished them - which is the
+argument for measuring rather than either fixing on faith or dismissing on
+instinct.
+
 ### A formatter that commented out code
 
 The SQL formatter emitted a `--` comment and then continued the same line, so

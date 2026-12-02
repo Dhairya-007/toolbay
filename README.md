@@ -6,7 +6,7 @@
 
 **Image, video, maths and developer tools that never upload your files.**
 
-89 tools that run entirely on your own machine — in a browser tab, or as a
+100 tools that run entirely on your own machine — in a browser tab, or as a
 desktop app. No server, no account, no watermark, no file size limit.
 
 [![CI](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml)
@@ -40,7 +40,7 @@ That is the whole idea. Everything below is detail.
 
 ## The tools
 
-All 89 of them, in eight segments. Everything here runs on your own machine.
+All 100 of them, in eight segments. Everything here runs on your own machine.
 
 <table>
 <tr><td valign="top" width="25%">
@@ -74,7 +74,7 @@ All 89 of them, in eight segments. Everything here runs on your own machine.
 
 </td><td valign="top" width="25%">
 
-**Developer** — 21
+**Developer** — 24
 
 - **JSON Formatter**
 - **JWT Decoder**
@@ -97,6 +97,9 @@ All 89 of them, in eight segments. Everything here runs on your own machine.
 - **Hex Viewer**
 - **HMAC Generator**
 - **Find Invisible Characters**
+- JSON Flattener
+- JSON Diff
+- SQL Formatter
 
 </td><td valign="top" width="25%">
 
@@ -142,10 +145,16 @@ All 89 of them, in eight segments. Everything here runs on your own machine.
 - Extract Frames
 - Reverse Video
 
-**Audio** — 2
+**Audio** — 8
 
 - Audio Converter
 - Audio Trimmer
+- Audio Normaliser
+- Audio Speed Changer
+- Audio Volume
+- Audio Joiner
+- Audio Silence Trimmer
+- Audio Channel Converter
 
 **Document** — 7
 
@@ -157,12 +166,14 @@ All 89 of them, in eight segments. Everything here runs on your own machine.
 - PDF Rotator
 - PDF Inspector
 
-**Data** — 4
+**Data** — 6
 
 - Colour Converter
 - CSV to JSON Converter
 - CSV Cleaner
+- CSV Merger
 - Timestamp Converter
+- YAML and JSON Converter
 
 </td></tr>
 </table>
@@ -215,9 +226,9 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 1,869 assertions, no test framework needed
+npm test             # 2,177 assertions, no test framework needed
 npm run typecheck
-npm run build        # builds + prerenders all 102 routes
+npm run build        # builds + prerenders all 113 routes
 npm run check        # the four guards below
 ```
 
@@ -245,7 +256,7 @@ npm run desktop:build    # produces .dmg / .exe / .AppImage
 
 ```
 packages/toolkit     The tool contract, registry, SEO records, structured data
-packages/engines     The 89 tools. Pure functions: bytes in, bytes out
+packages/engines     The 100 tools. Pure functions: bytes in, bytes out
 packages/agent       Routing, the offline planner, the Claude planner, execution
 apps/web             The site. Vite + React, prerendered to static HTML
 apps/desktop         Tauri 2 shell — the same web build plus filesystem access

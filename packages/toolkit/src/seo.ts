@@ -1267,6 +1267,171 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
     related: ["pdf-select-pages", "pdf-rotate", "image-strip-metadata"],
   },
 
+  "audio-normalize": {
+    title: "Normalise Audio Loudness - Runs in Your Browser",
+    description:
+      "Even out loudness to -14, -16 or -23 LUFS using EBU R128 measurement. Runs on your device; the recording is never uploaded.",
+    keywords: ["normalize audio", "audio loudness", "lufs normalize", "ebu r128", "even out volume", "podcast loudness", "normalise audio online"],
+    intro:
+      "Loudness is not volume. A recording can peak at 0 dB and still sound quiet, because what you hear is the average over time rather than the loudest instant - which is why peak normalisation so often does nothing useful. This measures loudness the way streaming services do, in LUFS, and moves the whole file to the target.",
+    faqs: [
+      { q: "Which target should I choose?", a: "-16 LUFS for speech and podcasts, -14 for music headed to Spotify or Apple Music, -23 for broadcast. If you are unsure and it is someone talking, -16." },
+      { q: "Why not just use peak normalisation?", a: "Peak normalisation scales the file until its loudest sample reaches the ceiling. If a recording is quiet because its average level is low - the usual case - the peak is already near the ceiling and nothing changes. It is offered here as a second method, with that caveat stated on the control." },
+      { q: "Is the result exactly on target?", a: "Close, not exact. The measurement is made in a single pass, because a two-pass run means decoding the whole file twice in WebAssembly. A true peak ceiling of -1.5 dB leaves headroom so nothing clips after encoding." },
+    ],
+    related: ["audio-volume", "audio-convert", "audio-silence-trim"],
+  },
+
+  "audio-speed": {
+    title: "Change Audio Speed Without Changing Pitch",
+    description:
+      "Speed up or slow down a recording from 0.25x to 4x, keeping the original pitch so speech stays natural. Nothing is uploaded.",
+    keywords: ["speed up audio", "slow down audio", "change audio speed", "audio tempo", "pitch preserve", "audiobook speed", "podcast faster"],
+    intro:
+      "Playing a recording faster normally raises its pitch, which is the tape-player effect and makes a voice unlistenable. Time-stretching changes the duration without touching the pitch, so a lecture at 1.5x still sounds like the same person speaking, only quicker.",
+    faqs: [
+      { q: "Will the voice sound squeaky?", a: "Not with pitch preservation on, which is the default. Turn it off only if you specifically want the tape-player effect." },
+      { q: "How fast can I go?", a: "0.25x to 4x. The underlying time-stretch filter is only defined between 0.5x and 2x, so anything beyond that is applied in stages - the tool says how many it used." },
+      { q: "Does it sound worse at high speeds?", a: "Time-stretching introduces artefacts that grow with the factor. Up to about 2x on speech it is hard to notice; at 4x it is audible." },
+    ],
+    related: ["audio-trim", "audio-convert", "video-speed"],
+  },
+
+  "audio-volume": {
+    title: "Change Audio Volume by a Set Amount",
+    description:
+      "Make a file louder or quieter by a precise number of decibels, with a limiter so a boost does not clip. Runs locally.",
+    keywords: ["increase audio volume", "make audio louder", "audio gain", "boost volume", "reduce audio volume", "amplify audio", "quieter audio"],
+    intro:
+      "A fixed gain moves everything by the same amount: useful when you know the file is 6 dB too quiet, and the wrong tool when some passages are loud and others are not. For that, the normaliser is what you want.",
+    faqs: [
+      { q: "How many decibels is 'twice as loud'?", a: "Roughly +6 dB, and -6 dB for half. Decibels are logarithmic, so the numbers are smaller than people expect." },
+      { q: "What does the limiter do?", a: "Catches anything that would exceed the ceiling after the boost. Without it, a gain larger than the available headroom clips, which sounds like crackling and cannot be undone." },
+      { q: "Why is my file still uneven?", a: "A fixed gain cannot even anything out - it moves the quiet and loud parts together. Use the normaliser, which measures loudness over time." },
+    ],
+    related: ["audio-normalize", "audio-convert", "audio-channels"],
+  },
+
+  "audio-join": {
+    title: "Join Audio Files Into One - No Upload",
+    description:
+      "Concatenate several audio files end to end, with an optional gap of silence between them. Runs entirely on your device.",
+    keywords: ["join audio", "merge audio files", "combine mp3", "concatenate audio", "append audio", "stitch audio files", "merge audio offline"],
+    intro:
+      "Joining audio is where a naive tool quietly produces a broken file. If the inputs differ in sample rate or channel count, concatenating them without conversion gives a file that plays at the wrong speed partway through and nothing reports an error. Everything here is resampled to a common format first.",
+    faqs: [
+      { q: "What order do they come out in?", a: "The order the files are listed in. Arrange them before running." },
+      { q: "Can I join files of different formats?", a: "Yes - MP3, WAV, M4A, OGG and FLAC can be mixed freely. They are decoded and resampled to 44.1 kHz stereo before joining, which is what makes mismatched inputs line up." },
+      { q: "Can I put a pause between them?", a: "Yes, up to ten seconds, inserted between every pair. Useful for separating chapters or takes." },
+    ],
+    related: ["audio-trim", "audio-convert", "audio-silence-trim"],
+  },
+
+  "audio-silence-trim": {
+    title: "Remove Silence From Audio - Runs Locally",
+    description:
+      "Cut dead air from the start and end of a recording, or long pauses throughout. Nothing is uploaded.",
+    keywords: ["trim silence", "remove silence audio", "cut dead air", "strip silence", "remove pauses audio", "silence remover"],
+    intro:
+      "Every recording starts with a few seconds of someone reaching for the stop button. Trimming the edges is safe and usually all that is needed. Trimming pauses from the middle shortens the recording and changes its timing, which matters if it has to stay in sync with video.",
+    faqs: [
+      { q: "Too much or too little was removed. What do I change?", a: "The threshold. It decides what counts as silence; -50 dB suits a quiet room, and a recording with audible room noise or hiss needs a higher value, towards -30." },
+      { q: "Why is trimming the edges slower than I expect?", a: "Removing silence from the end means reversing the stream, trimming its new start and reversing it back, because the underlying filter only works forwards. That reads the whole file twice." },
+      { q: "Will it cut pauses in the middle of speech?", a: "Only with the second option selected, and only pauses longer than the minimum you set. The edges-only option never touches the middle." },
+    ],
+    related: ["audio-trim", "audio-normalize", "audio-join"],
+  },
+
+  "audio-channels": {
+    title: "Stereo to Mono Converter - No Upload",
+    description:
+      "Fold stereo down to mono, or extract one channel on its own. Halves the file size for speech. Runs on your device.",
+    keywords: ["stereo to mono", "audio to mono", "mono to stereo", "extract left channel", "split audio channels", "convert audio channels"],
+    intro:
+      "Speech recorded in stereo is usually the same signal twice, at double the file size for no benefit. Folding it to mono halves the size and loses nothing. Taking a single channel is for the other case: an interview where two people ended up on separate sides.",
+    faqs: [
+      { q: "Will mono sound worse?", a: "For a single voice, no - there was nothing in the stereo image to lose. For music, yes: anything panned apart gets summed together, and it is not reversible." },
+      { q: "Can I turn mono into real stereo?", a: "No. Duplicating one channel into two gives two identical channels and a file twice the size. That option exists only for software that insists on two channels, and the tool says so." },
+      { q: "How do I know which channel to keep?", a: "Listen first. Taking one channel discards the other completely, so check before running this on your only copy." },
+    ],
+    related: ["audio-convert", "audio-normalize", "video-extract-audio"],
+  },
+
+  "yaml-json": {
+    title: "YAML to JSON Converter - Both Directions, No Upload",
+    description:
+      "Convert YAML to JSON or JSON to YAML in your browser, with errors reported by line number. Nothing is uploaded.",
+    keywords: ["yaml to json", "json to yaml", "yaml converter", "convert yaml", "yaml parser online", "yaml to json offline"],
+    intro:
+      "The files people convert are docker-compose files, CI workflows and Kubernetes manifests - which routinely contain credentials, internal hostnames and private registry paths. Pasting one into a web form sends all of that to a server. This converts locally.",
+    faqs: [
+      { q: "Why did my value 'no' become a string instead of false?", a: "Because that is correct, and the opposite has broken a great many configuration files. YAML 1.1 treated yes, no, on and off as booleans, which is why a country code of NO became false. This follows YAML 1.2, where only true and false are boolean." },
+      { q: "What YAML does it not support?", a: "Anchors, aliases, merge keys, explicit tags and files containing more than one document. Each is reported by name and line number rather than guessed at, because a converter that quietly drops an anchor hands back a file that is subtly not the one you gave it." },
+      { q: "Will a round trip change my file?", a: "The data survives exactly. Comments do not - JSON has nowhere to put them - and the formatting will be normalised. Multi-line strings are written as literal blocks so they stay readable." },
+    ],
+    related: ["json-format", "json-flatten", "env-json"],
+  },
+
+  "csv-merge": {
+    title: "Merge CSV Files - Columns Matched by Name",
+    description:
+      "Stack several CSV exports into one file, lining up columns by header rather than position. Runs entirely in your browser.",
+    keywords: ["merge csv", "combine csv files", "join csv", "concatenate csv", "stack csv", "merge csv online", "csv merger offline"],
+    intro:
+      "Merging CSVs by hand goes wrong when two exports list the same columns in a different order - the data ends up in the wrong fields and nothing warns you. This matches columns by header name, so order does not matter.",
+    faqs: [
+      { q: "What if the files have different columns?", a: "Three choices: keep every column and leave the gaps blank, keep only the columns present in every file, or refuse the merge entirely. The tool names the columns it dropped or left blank, so a lost column is visible rather than discovered later in a spreadsheet." },
+      { q: "Does the column order matter?", a: "No. That is the point - columns are matched by name. The output follows the first file's order, with any new columns appended." },
+      { q: "How do I tell which file a row came from?", a: "Turn on the source column, which adds the originating file name to every row." },
+    ],
+    related: ["csv-json", "csv-clean", "yaml-json"],
+  },
+
+  "json-flatten": {
+    title: "Flatten JSON to Dotted Paths, and Back",
+    description:
+      "Collapse nested JSON into one level of path-to-value pairs, or expand it again. Runs on your device.",
+    keywords: ["flatten json", "unflatten json", "json dotted paths", "json to key value", "expand json", "json flattener"],
+    intro:
+      "A flat list of paths is far easier to grep, diff or paste into a spreadsheet than a deeply nested document. Flattening is also how you find out what a large API response actually contains.",
+    faqs: [
+      { q: "Which path style should I use?", a: "Bracket style if you intend to expand it again - it quotes awkward keys and round-trips exactly. Dot style is shorter and fine for reading, but it cannot represent a key that contains a dot, so expanding it would give you a different document. The tool warns when your input has such keys." },
+      { q: "What happens to empty objects and arrays?", a: "They are kept as values rather than dropped, because dropping them means expanding the result gives back a different document." },
+      { q: "Can it expand a flat map back?", a: "Yes, with the mode set to expand. Array indices are recognised, so a.b[0] rebuilds an array rather than an object with a key of 0." },
+    ],
+    related: ["json-format", "json-diff", "json-types"],
+  },
+
+  "json-diff": {
+    title: "Compare Two JSON Documents by Structure",
+    description:
+      "Find the paths that differ between two JSON documents, ignoring key order and formatting. Runs in your browser.",
+    keywords: ["json diff", "compare json", "json difference", "diff two json files", "json compare online", "what changed json"],
+    intro:
+      "A line diff is the wrong tool for JSON. Reformat a document or reorder its keys and every line shows as changed while nothing actually differs; move a value three levels deeper and the diff tells you nothing useful. A structural comparison answers the real question: which paths differ, and how.",
+    faqs: [
+      { q: "How do I give it two documents?", a: "Paste both into the box with a line containing only --- between them." },
+      { q: "Does key order count as a difference?", a: "Not by default. Key order carries no meaning in JSON, so both sides are sorted before comparing. You can turn that off." },
+      { q: "Why does inserting one array element show as many changes?", a: "Arrays are compared by position, so everything after an insertion shifts and is reported as changed. Matching elements by content instead needs a guess about what counts as the same element, and a wrong guess is more misleading than a noisy but literal answer." },
+    ],
+    related: ["json-format", "json-flatten", "text-diff"],
+  },
+
+  "sql-format": {
+    title: "SQL Formatter - Any Dialect, No Upload",
+    description:
+      "Lay out a one-line query across readable lines without changing what it does. Runs entirely on your device.",
+    keywords: ["sql formatter", "format sql", "pretty print sql", "beautify sql", "sql indent", "sql formatter online", "format sql query"],
+    intro:
+      "Queries are the thing you least want to paste into a stranger's web form: they carry table names, column names and often literal values from production. This formats locally, and it does not parse the SQL, so every dialect is accepted and no valid query is rejected for being unfamiliar.",
+    faqs: [
+      { q: "Can it break my query?", a: "It is not supposed to be able to. The formatter only moves whitespace, and it re-reads its own output and compares the tokens before handing anything back - if they differ it refuses and tells you your SQL is unchanged. That check earned its place: it caught a bug where a line comment swallowed the next column." },
+      { q: "Which dialects does it support?", a: "All of them, because it does not parse. It recognises keywords for layout and casing and leaves everything else alone, so Postgres, MySQL, SQLite, SQL Server and BigQuery all work." },
+      { q: "Why is my table's column list formatted as t(a, b)?", a: "Nothing distinguishes a table followed by a column list from a function call without knowing the schema, and this does not read schemas. Both forms are valid SQL." },
+    ],
+    related: ["json-format", "csv-json", "markdown-html"],
+  },
+
   "prime-factors": {
     title: "Prime Factorisation Calculator",
     description: "Break any number into its prime factors, list every divisor and test primality. Exact big-integer arithmetic, computed in your browser.",

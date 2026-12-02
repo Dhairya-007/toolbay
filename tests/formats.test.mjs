@@ -65,7 +65,13 @@ const detail = (r, label) => r.values.find((v) => v.label === label)?.detail ?? 
   chk("yaml scalar document", y("hello") === "hello");
 
   chk("yaml key named constructor is a key", j(y("constructor: 1")) === j({ constructor: 1 }));
-  chk("yaml key named __proto__ is a key", Object.prototype.hasOwnProperty.call(y("__proto__: 1"), "__proto__"));
+  {
+    const o = y("__proto__: 1\nb: 2");
+    chk("yaml key named __proto__ is an own key", Object.prototype.hasOwnProperty.call(o, "__proto__"));
+    chk("yaml __proto__ key does not become the prototype", Object.getPrototypeOf(o) === Object.prototype);
+    chk("yaml __proto__ key survives a round trip", j(Object.keys(E.parseYaml(E.toYaml(o)))) === j(["__proto__", "b"]));
+    chk("flatten keeps a __proto__ key", j(Object.keys(E.flattenJson(o))) === j(["__proto__", "b"]));
+  }
 
   for (const [label, src, why] of [
     ["a tab indent", "a:\n\tb: 1", /tab/],
@@ -157,7 +163,10 @@ const detail = (r, label) => r.values.find((v) => v.label === label)?.detail ?? 
     { empty: {}, list: [] },
     { "odd key": 1, "a.b": 2 },
     { a: null, b: false, c: "" },
-    { "constructor": 1, "__proto__": 2 },
+    // Built with JSON.parse, not a literal: in an object literal `__proto__`
+    // is the prototype setter, so `{ "__proto__": 2 }` has no such key and
+    // this assertion tested nothing. CodeQL caught it.
+    JSON.parse('{"constructor":1,"__proto__":2}'),
   ]) {
     chk(`flatten round trips (bracket) ${j(value).slice(0, 36)}`,
       j(E.unflattenJson(E.flattenJson(value, "bracket"), "bracket")) === j(value));

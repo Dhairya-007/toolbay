@@ -8,6 +8,7 @@ import {
   dotStyleAmbiguities,
   flattenJson,
   formatJsonDiff,
+  setJsonKey,
   unflattenJson,
   type FlatStyle,
 } from "./json-ops.ts";
@@ -204,7 +205,10 @@ export const jsonDiff: Tool = {
       if (Array.isArray(v)) return v.map(sortDeep);
       if (typeof v === "object" && v !== null) {
         const out: Record<string, unknown> = {};
-        for (const key of Object.keys(v).sort()) out[key] = sortDeep((v as Record<string, unknown>)[key]);
+        // Not `out[key] = ...`: see setJsonKey.
+        for (const key of Object.keys(v).sort()) {
+          setJsonKey(out, key, sortDeep((v as Record<string, unknown>)[key]));
+        }
         return out;
       }
       return v;

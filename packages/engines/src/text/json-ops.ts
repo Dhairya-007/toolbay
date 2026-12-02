@@ -13,6 +13,29 @@ export type FlatStyle = "bracket" | "dot";
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 
+/**
+ * Sets a key without invoking the `__proto__` setter.
+ *
+ * `obj["__proto__"] = v` does not create a property - it replaces the object's
+ * prototype, and the key is silently lost. Every object built here is keyed by
+ * document content, and `__proto__` is a legal JSON key, so plain assignment is
+ * never safe in this file.
+ *
+ * `defineProperty` defines rather than assigns, so it has no such behaviour.
+ */
+export function setJsonKey(
+  target: Record<string, unknown>,
+  key: string,
+  value: unknown,
+): void {
+  Object.defineProperty(target, key, {
+    value,
+    enumerable: true,
+    writable: true,
+    configurable: true,
+  });
+}
+
 /** A key that needs bracket-and-quote notation rather than a bare dot. */
 const SAFE_KEY = /^[A-Za-z_$][\w$]*$/;
 
@@ -44,7 +67,7 @@ export function flattenJson(value: unknown, style: FlatStyle = "bracket"): Recor
     }
     if (Array.isArray(node)) {
       if (node.length === 0) {
-        out[path === "" ? "[]" : path] = [];
+        setJsonKey(out, path === "" ? "[]" : path, []);
         return;
       }
       node.forEach((item, i) => walk(item, joinIndex(path, i, style), depth + 1));
@@ -53,13 +76,13 @@ export function flattenJson(value: unknown, style: FlatStyle = "bracket"): Recor
     if (isPlainObject(node)) {
       const keys = Object.keys(node);
       if (keys.length === 0) {
-        out[path === "" ? "{}" : path] = {};
+        setJsonKey(out, path === "" ? "{}" : path, {});
         return;
       }
       for (const key of keys) walk(node[key], joinKey(path, key, style), depth + 1);
       return;
     }
-    out[path === "" ? "." : path] = node;
+    setJsonKey(out, path === "" ? "." : path, node);
   };
 
   walk(value, "", 0);
@@ -176,10 +199,10 @@ export function unflattenJson(
       }
       // Through hasOwnProperty, because these keys come from the document
       // being converted and `constructor` is a legal JSON key.
-      if (last) node[step.key] = flat[path];
+      if (last) setJsonKey(node, step.key, flat[path]);
       else {
         if (!Object.prototype.hasOwnProperty.call(node, step.key)) {
-          node[step.key] = nextIsIndex ? [] : {};
+          setJsonKey(node, step.key, nextIsIndex ? [] : {});
         }
         node = node[step.key];
       }

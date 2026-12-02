@@ -416,7 +416,20 @@ function unquoteKey(key: string, line: number): string {
   return String(scalar);
 }
 
-const DEC = /^[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?$/;
+/**
+ * A decimal number, written so it cannot backtrack.
+ *
+ * The first attempt was `\d+\.?\d*`, which puts two variable-length digit
+ * runs either side of an optional dot. On a long all-digit string that fails
+ * to match, the engine tries every split between them: measured at 6ms for
+ * 2,000 characters, 91ms for 8,000 and 367ms for 16,000, which is quadratic.
+ * CodeQL flagged it as a polynomial ReDoS and was right - unlike the
+ * `fromMorse` finding in docs/MISTAKES.md, which measured linear.
+ *
+ * Requiring the dot inside the optional group removes the ambiguity. Same
+ * answers on every probe, and flat at 0.1ms for all three sizes.
+ */
+const DEC = /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][-+]?\d+)?$/;
 const HEX = /^[-+]?0x[0-9a-fA-F]+$/;
 const OCT = /^[-+]?0o[0-7]+$/;
 

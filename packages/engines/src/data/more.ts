@@ -10,6 +10,7 @@ import {
 } from "@toolbay/toolkit";
 import { parseYaml, toYaml, YamlError } from "./yaml.ts";
 import { parseCsv, toCsv } from "./csv.ts";
+import { setJsonKey } from "../text/json-ops.ts";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 
@@ -88,8 +89,10 @@ export const yamlJson: Tool = {
       if (Array.isArray(v)) return v.map(sorted);
       if (typeof v === "object" && v !== null) {
         const out: Record<string, unknown> = {};
+        // Not `out[key] = ...`: a `__proto__` key would replace the
+        // prototype instead of being copied.
         for (const key of Object.keys(v).sort()) {
-          out[key] = sorted((v as Record<string, unknown>)[key]);
+          setJsonKey(out, key, sorted((v as Record<string, unknown>)[key]));
         }
         return out;
       }

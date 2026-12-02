@@ -1113,10 +1113,158 @@ const OVERRIDES: Record<string, Partial<ToolSeo>> = {
       },
       {
         q: "Can it merge or split existing PDFs?",
-        a: "No. Writing a PDF is straightforward; reading one needs a full parser, which is a much larger job. This writes new documents from images only.",
+        a: "Not this tool - it builds a document from images. The PDF merger, splitter, page selector, page remover and rotator work on PDFs that already exist, all of them in your browser.",
       },
     ],
     related: ["image-compress", "image-crop", "image-strip-metadata"],
+  },
+
+  "pdf-merge": {
+    title: "Merge PDF Files - Nothing Uploaded",
+    description:
+      "Join PDFs into one document in your browser. The files never leave your machine, which matters when they are contracts, invoices or medical records.",
+    keywords: ["merge pdf", "combine pdf", "join pdf files", "pdf merger", "merge pdf offline", "merge pdf no upload", "concatenate pdf"],
+    intro:
+      "Every free PDF merger asks you to upload the documents first. The documents people merge are the ones they should least want on someone else's server: signed contracts, bank statements, a passport scan and a utility bill going to a landlord. This reads and writes the PDFs on your own machine, and the page content is copied byte for byte, so nothing is re-compressed.",
+    faqs: [
+      {
+        q: "What order do the pages come out in?",
+        a: "The order the files are listed in, and within each file its own page order. Arrange the files before running.",
+      },
+      {
+        q: "Does merging reduce the quality?",
+        a: "No. Page content, fonts and embedded images are copied across unchanged - they are not decoded or re-encoded, so a merged page is byte-identical to the original.",
+      },
+      {
+        q: "Why is the merged file a slightly different size?",
+        a: "Unused objects are dropped and the cross-reference table is rebuilt, so the result is often a little smaller than the inputs added together. Occasionally it is larger, when two files shared nothing and both sets of fonts have to be kept.",
+      },
+      {
+        q: "What about links, bookmarks and form fields?",
+        a: "Those are not carried over. They point into the document they came from, and redirecting them means rebuilding its form and outline trees. Page content is unaffected.",
+      },
+    ],
+    related: ["pdf-split", "pdf-select-pages", "images-to-pdf"],
+  },
+
+  "pdf-split": {
+    title: "Split a PDF - Runs in Your Browser",
+    description:
+      "Break a PDF into one file per page, or into fixed-size chunks. Runs entirely on your device, so the document is never uploaded.",
+    keywords: ["split pdf", "pdf splitter", "separate pdf pages", "burst pdf", "split pdf offline", "extract pdf pages", "split pdf no upload"],
+    intro:
+      "Splitting is usually the step before sending one page of something to someone who should not see the other nineteen. Uploading the whole document to do that defeats the point. This splits it locally, either one file per page or in chunks of whatever size you choose.",
+    faqs: [
+      {
+        q: "How are the output files named?",
+        a: "After the original, with the page number appended and zero-padded - page-01, page-02 and so on - so your file manager sorts them correctly. Without the padding, page 10 sorts before page 2.",
+      },
+      {
+        q: "Can I split at specific pages instead?",
+        a: "Use the PDF page selector, which takes a range like 1-3,7,10-last and writes exactly those pages. Chunks here are fixed-size only.",
+      },
+      {
+        q: "Is anything lost?",
+        a: "Page content, fonts and images are copied unchanged. Links, bookmarks and form fields are not carried over, since they reference the document being split.",
+      },
+    ],
+    related: ["pdf-merge", "pdf-select-pages", "pdf-remove-pages"],
+  },
+
+  "pdf-select-pages": {
+    title: "Extract and Reorder PDF Pages Offline",
+    description:
+      "Keep only the pages you name, in the order you name them. Also reorders and reverses a PDF. Nothing is uploaded.",
+    keywords: ["extract pdf pages", "pdf page range", "reorder pdf pages", "rearrange pdf", "reverse pdf", "keep pdf pages", "pdf page extractor"],
+    intro:
+      "A page selection is written as numbers, ranges and commas: 1-3,7,10-last. The order is kept as you write it, so 3,1,2 reorders the document and last-1 reverses it - which is why there is no separate tool for either.",
+    faqs: [
+      {
+        q: "How do I write the page range?",
+        a: "Numbers and ranges separated by commas: 1-3,7,10-last. A trailing dash means to the end, so 7- is page seven onwards. The word last stands for the final page, so you do not have to count.",
+      },
+      {
+        q: "How do I reverse a PDF?",
+        a: "Enter last-1. Ranges count backwards when the first number is higher, so the pages come out in reverse order.",
+      },
+      {
+        q: "Can I repeat a page?",
+        a: "Yes. 1,1,2 writes page one twice. It is occasionally what you want for a cover sheet, so it is allowed rather than rejected.",
+      },
+    ],
+    related: ["pdf-remove-pages", "pdf-split", "pdf-rotate"],
+  },
+
+  "pdf-remove-pages": {
+    title: "Delete Pages From a PDF - No Upload",
+    description:
+      "Remove the pages you name and keep the rest in their original order, entirely in your browser.",
+    keywords: ["delete pdf pages", "remove pdf pages", "pdf page remover", "remove page from pdf", "delete last page pdf", "remove pdf pages offline"],
+    intro:
+      "Removing a page is the privacy operation of the two - the page being dropped is usually the one that should not be seen. Doing that through an upload form means handing over the page you are trying to remove. This does it on your own machine.",
+    faqs: [
+      {
+        q: "Which pages are kept?",
+        a: "Everything you do not list, in its original order. Write the ones to remove as numbers and ranges: 1,4-6,last.",
+      },
+      {
+        q: "Can I remove every page?",
+        a: "No - a PDF has to have at least one page, so the tool refuses rather than writing a file no reader will open.",
+      },
+      {
+        q: "Is the removed page really gone?",
+        a: "Yes. The new document is assembled from the pages you kept, so the removed page's content is not in the file at all - not hidden, not merely unreferenced.",
+      },
+    ],
+    related: ["pdf-select-pages", "pdf-split", "pdf-merge"],
+  },
+
+  "pdf-rotate": {
+    title: "Rotate PDF Pages - Exact and Reversible",
+    description:
+      "Turn PDF pages 90, 180 or 270 degrees, all of them or just the ones you name. Runs on your device.",
+    keywords: ["rotate pdf", "rotate pdf pages", "turn pdf pages", "fix pdf orientation", "rotate pdf offline", "pdf landscape to portrait"],
+    intro:
+      "A sideways scan is a rotation attribute, not a problem with the image. This sets that attribute, so the page content is never re-drawn or re-compressed: the operation is exact and turning it back leaves you with the original bytes.",
+    faqs: [
+      {
+        q: "Does rotating lose quality?",
+        a: "No. A PDF page carries a rotation attribute that readers apply when displaying it. Changing that number does not touch the page content, so nothing is re-encoded.",
+      },
+      {
+        q: "What if a page is already rotated?",
+        a: "The turn is added to whatever the page already had. A page recorded at 90 degrees, turned another 90, ends up at 180 - which is what you would expect from looking at it.",
+      },
+      {
+        q: "Can I rotate just some pages?",
+        a: "Yes. Leave the pages field as all for the whole document, or give a range like 1-3,7. Pages you do not list are written unchanged.",
+      },
+    ],
+    related: ["pdf-select-pages", "pdf-info", "pdf-split"],
+  },
+
+  "pdf-info": {
+    title: "PDF Inspector - Page Count, Size and Rotation",
+    description:
+      "Report a PDF's page count, page dimensions, rotation and version without opening a reader or uploading the file.",
+    keywords: ["pdf page count", "pdf info", "inspect pdf", "pdf page size", "pdf metadata viewer", "how many pages in pdf", "check pdf"],
+    intro:
+      "Useful before doing anything else to a document: how many pages there are, whether they are all the same size, which are rotated, and whether the file's cross-reference table is intact. Nothing is uploaded and no file is produced - it only reports.",
+    faqs: [
+      {
+        q: "Why does it say my page is A4 when the dimensions look odd?",
+        a: "Page sizes are stored in points and writers round them differently. A box measuring 595.276 by 841.89 points is A4, so sizes within two points of a standard are named rather than only measured.",
+      },
+      {
+        q: "What does a damaged cross-reference table mean?",
+        a: "A PDF ends with a table of where every object is. If that table is unreadable the objects have to be found by scanning the file instead. The document usually still opens, but it is damaged, and that is worth knowing before you discard the original.",
+      },
+      {
+        q: "Can it read an encrypted PDF?",
+        a: "No. Password-protected PDFs are refused with a clear message rather than guessed at. Remove the password in the application that set it.",
+      },
+    ],
+    related: ["pdf-select-pages", "pdf-rotate", "image-strip-metadata"],
   },
 
   "prime-factors": {

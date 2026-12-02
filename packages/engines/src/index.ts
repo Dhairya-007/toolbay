@@ -13,6 +13,8 @@ import { pdfTools } from "./document/pdf-tools.ts";
 import { moreMathTools } from "./math/tools2.ts";
 import { effectTools } from "./image/effects.ts";
 import { cipherTools } from "./text/tools3.ts";
+import { moreDataTools } from "./data/more.ts";
+import { dev2Tools } from "./text/dev2.ts";
 
 /** Every tool, in catalog order. */
 export const ALL_TOOLS: Tool[] = [
@@ -30,6 +32,8 @@ export const ALL_TOOLS: Tool[] = [
   ...moreMathTools,
   ...effectTools,
   ...cipherTools,
+  ...moreDataTools,
+  ...dev2Tools,
 ];
 
 /** The canonical registry. Surfaces filter it at startup. */
@@ -68,6 +72,11 @@ export * from "./math/tools2.ts";
 export * from "./image/effects.ts";
 export * from "./text/tools3.ts";
 export * from "./text/ciphers.ts";
+export * from "./data/more.ts";
+export * from "./data/yaml.ts";
+export * from "./text/dev2.ts";
+export * from "./text/json-ops.ts";
+export * from "./text/sql.ts";
 export * from "./image/pixels.ts";
 export * from "./data/time.ts";
 export * from "./data/csv.ts";

@@ -29,6 +29,52 @@ object and `toString(1)` passed the unknown-function guard.
 **Guard:** `tests/expr.test.mjs` probes `constructor`, `toString`, `valueOf`,
 `hasOwnProperty` and `__proto__` as both variables and functions.
 
+### `Object.assign` cannot write a `__proto__` key
+
+The YAML mapping builder accumulated into `Object.create(null)` - correct, so
+that a key named `constructor` stays a key - and then copied it out with
+`Object.assign({}, out)` to hand back an ordinary object.
+
+`Object.assign` *assigns*, and assigning to `__proto__` invokes the inherited
+setter: it replaces the target's prototype instead of creating a property. So a
+YAML document with a `__proto__` key silently lost it, and `{...out}` would
+have done the same.
+
+**Fix:** copy with `Object.defineProperty`, which defines rather than assigns.
+**Guard:** `tests/formats.test.mjs` asserts `__proto__: 1` survives as an own
+key and that the object's prototype is untouched.
+**Lesson:** this is the prototype-chain family from the other direction. The
+entries above are about *reading* an inherited key by accident; this is about
+being unable to *write* a real one. Reaching for a null prototype solves the
+first and does nothing for the second, because the problem moves to whatever
+copies the object out.
+
+### A formatter that commented out code
+
+The SQL formatter emitted a `--` comment and then continued the same line, so
+
+    select a, -- trailing
+     b from t
+
+formatted to `-- trailing b` and `b` became part of the comment. The query
+still ran. It returned one fewer column.
+
+A formatter has exactly one invariant - it may move whitespace and nothing
+else - and this broke it in the most damaging way available, silently and in
+output someone would paste straight into a database client.
+
+**Fix:** a `--` comment always ends its line. Fixing that exposed a second
+bug: the continuation resumed at column zero, because indentation was applied
+when a line was *started* rather than when its first token landed. It is now
+applied lazily.
+**Guard:** `tests/formats.test.mjs` re-tokenizes the formatter's output for
+fourteen queries and asserts the tokens match the input, ignoring keyword case.
+The tool does the same check at runtime and refuses to return output that fails
+it.
+**Lesson:** where a transformation has an invariant that can be checked
+cheaply, check it at runtime and not only in the tests. The test suite covers
+the queries someone thought of; the runtime check covers the rest.
+
 ### The rank of an augmented matrix is not the rank of the matrix
 
 `inverse()` built `[A | I]`, reduced it, and compared the total rank to `n`.
@@ -215,6 +261,21 @@ the gradient placeholder with no visible error.
 **Guard:** `npm run check:ascii` rejects non-ASCII in shader sources.
 **Lesson:** when generated text lands in a language with no tolerance for it,
 check the bytes rather than trusting that it looks right.
+
+### Counted something that could never happen
+
+The CSV merger counted blank rows as it merged, and promised in its notes to
+report "skipped N blank rows". `parseCsv` already drops blank rows as it reads,
+so the counter was always zero and the note never appeared.
+
+Harmless in effect, and worth an entry anyway: the code read as though it
+handled a case it never saw, so the next person to touch it would have
+preserved a branch that does nothing. Dead code that claims to do something is
+worse than no code.
+
+**Lesson:** before writing a filter, check whether the thing it filters can
+reach it. Found by a test asserting the note was present, which is the only
+reason it surfaced at all.
 
 ### A regex backreference inside a character class
 

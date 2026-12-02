@@ -91,19 +91,26 @@ export function describePages(indices: readonly number[]): string {
   let start = indices[0]!;
   let prev = start;
 
-  for (let i = 1; i <= indices.length; i++) {
-    const cur = indices[i];
+  const flushRun = () => {
+    parts.push(start === prev ? `${start + 1}` : `${start + 1}-${prev + 1}`);
+  };
+
+  // Stops at the last element and flushes afterwards. Reading one past the end
+  // for an `undefined` sentinel worked, but an index loop that runs to
+  // `<= length` reads as a bug whether or not it is one - and CodeQL agreed.
+  for (let i = 1; i < indices.length; i++) {
+    const cur = indices[i]!;
     // A run only continues while each page is exactly one past the last, so an
     // out-of-order selection is reported as written rather than collapsed.
-    if (cur !== undefined && cur === prev + 1) {
+    if (cur === prev + 1) {
       prev = cur;
       continue;
     }
-    parts.push(start === prev ? `${start + 1}` : `${start + 1}-${prev + 1}`);
-    if (cur === undefined) break;
+    flushRun();
     start = cur;
     prev = cur;
   }
+  flushRun();
 
   return parts.join(", ");
 }

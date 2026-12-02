@@ -29,6 +29,97 @@ object and `toString(1)` passed the unknown-function guard.
 **Guard:** `tests/expr.test.mjs` probes `constructor`, `toString`, `valueOf`,
 `hasOwnProperty` and `__proto__` as both variables and functions.
 
+### `Object.assign` cannot write a `__proto__` key
+
+The YAML mapping builder accumulated into `Object.create(null)` - correct, so
+that a key named `constructor` stays a key - and then copied it out with
+`Object.assign({}, out)` to hand back an ordinary object.
+
+`Object.assign` *assigns*, and assigning to `__proto__` invokes the inherited
+setter: it replaces the target's prototype instead of creating a property. So a
+YAML document with a `__proto__` key silently lost it, and `{...out}` would
+have done the same.
+
+**Fix:** copy with `Object.defineProperty`, which defines rather than assigns.
+**Guard:** `tests/formats.test.mjs` asserts `__proto__: 1` survives as an own
+key and that the object's prototype is untouched.
+**Lesson:** this is the prototype-chain family from the other direction. The
+entries above are about *reading* an inherited key by accident; this is about
+being unable to *write* a real one. Reaching for a null prototype solves the
+first and does nothing for the second, because the problem moves to whatever
+copies the object out.
+
+### A vacuous test hid the bug it was written for
+
+A fixture for the flatten round trip was written as an object literal:
+
+    { "constructor": 1, "__proto__": 2 }
+
+In an object literal `__proto__` is the prototype setter, not a key. That
+object has no `__proto__` property - `Object.keys` returns `["constructor"]` -
+so the assertion passed while testing nothing.
+
+It was hiding a real defect. `flattenJson` wrote `out[path] = value` and
+`unflattenJson` wrote `node[step.key] = value`; both assign, so both lost a
+`__proto__` key, as did the key-sorting helpers in two tools. Building the
+fixture with `JSON.parse`, which does create a real own key, failed four
+assertions immediately.
+
+**Fix:** one exported `setJsonKey` using `defineProperty`, used everywhere an
+object is keyed by document content.
+**Guard:** `tests/formats.test.mjs` asserts the key survives the parser, the
+writer, flatten, and all four tools end to end - not just the module.
+**Lesson:** CodeQL found this, not the test suite, via "Values of type number
+cannot be used as prototypes". A test that cannot fail is indistinguishable
+from a test that passes, which is the same lesson as the `check-exports` entry
+above - and this is the third appearance of the prototype family in this file.
+Fixing one call site never helps; the next object built by assignment has it
+again.
+
+### Measured a ReDoS alert and this time it was real
+
+CodeQL flagged the YAML number pattern `\d+\.?\d*` as a polynomial ReDoS: two
+variable-length digit runs either side of an optional dot, so a long all-digit
+string that fails to match makes the engine try every split.
+
+Measured, as the `fromMorse` entry below says to: 6.0ms at 2,000 characters,
+90.9ms at 8,000, 367.4ms at 16,000. Four times the work for twice the input.
+
+**Fix:** require the dot inside the optional group - `\d+(?:\.\d*)?` - which
+removes the ambiguity. Identical answers on seventeen probes, flat at 0.1ms at
+every size.
+**Lesson:** the `fromMorse` finding measured linear and was rewritten only for
+clarity. This one measured quadratic. The alert text was the same in both
+cases, and measuring is the only thing that distinguished them - which is the
+argument for measuring rather than either fixing on faith or dismissing on
+instinct.
+
+### A formatter that commented out code
+
+The SQL formatter emitted a `--` comment and then continued the same line, so
+
+    select a, -- trailing
+     b from t
+
+formatted to `-- trailing b` and `b` became part of the comment. The query
+still ran. It returned one fewer column.
+
+A formatter has exactly one invariant - it may move whitespace and nothing
+else - and this broke it in the most damaging way available, silently and in
+output someone would paste straight into a database client.
+
+**Fix:** a `--` comment always ends its line. Fixing that exposed a second
+bug: the continuation resumed at column zero, because indentation was applied
+when a line was *started* rather than when its first token landed. It is now
+applied lazily.
+**Guard:** `tests/formats.test.mjs` re-tokenizes the formatter's output for
+fourteen queries and asserts the tokens match the input, ignoring keyword case.
+The tool does the same check at runtime and refuses to return output that fails
+it.
+**Lesson:** where a transformation has an invariant that can be checked
+cheaply, check it at runtime and not only in the tests. The test suite covers
+the queries someone thought of; the runtime check covers the rest.
+
 ### The rank of an augmented matrix is not the rank of the matrix
 
 `inverse()` built `[A | I]`, reduced it, and compared the total rank to `n`.
@@ -215,6 +306,21 @@ the gradient placeholder with no visible error.
 **Guard:** `npm run check:ascii` rejects non-ASCII in shader sources.
 **Lesson:** when generated text lands in a language with no tolerance for it,
 check the bytes rather than trusting that it looks right.
+
+### Counted something that could never happen
+
+The CSV merger counted blank rows as it merged, and promised in its notes to
+report "skipped N blank rows". `parseCsv` already drops blank rows as it reads,
+so the counter was always zero and the note never appeared.
+
+Harmless in effect, and worth an entry anyway: the code read as though it
+handled a case it never saw, so the next person to touch it would have
+preserved a branch that does nothing. Dead code that claims to do something is
+worse than no code.
+
+**Lesson:** before writing a filter, check whether the thing it filters can
+reach it. Found by a test asserting the note was present, which is the only
+reason it surfaced at all.
 
 ### A regex backreference inside a character class
 

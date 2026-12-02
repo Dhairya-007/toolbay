@@ -14,10 +14,19 @@
  *
  *   node scripts/check-exports.mjs
  */
-import { readFileSync, readdirSync, statSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+/**
+ * Resolved with `fileURLToPath`, not `new URL(...).pathname`.
+ *
+ * A file URL percent-encodes its path, so for a checkout under a directory
+ * whose name contains a space, `.pathname` yields `open%20source/toolbay` -
+ * a directory that does not exist. Every path built from it fails to resolve,
+ * and a guard that cannot read the repository is not guarding it.
+ */
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const PACKAGES = ["packages/toolkit", "packages/engines", "packages/agent"];
 
 /** Every .ts file under a directory, recursively. */
@@ -69,14 +78,28 @@ function starReexports(barrel) {
 }
 
 let failures = 0;
+let checkedNames = 0;
+let checkedFiles = 0;
 
 for (const pkg of PACKAGES) {
   const barrel = join(ROOT, pkg, "src/index.ts");
+
+  // A missing barrel is fine - nothing to collide. Any other read failure is
+  // not, and must not be mistaken for one.
+  //
+  // This previously caught every error and skipped the package, so when ROOT
+  // resolved to a directory that did not exist the check reported success
+  // having examined nothing. A guard that cannot fail is worse than no guard:
+  // the green line says the collision was looked for.
+  if (!existsSync(barrel)) continue;
+
   let files;
   try {
     files = starReexports(barrel);
-  } catch {
-    continue; // no barrel, nothing to collide
+  } catch (err) {
+    console.error(`check-exports: cannot read ${relative(ROOT, barrel)}: ${err.message}`);
+    failures++;
+    continue;
   }
 
   const owners = new Map(); // name -> [file, ...]
@@ -89,7 +112,9 @@ for (const pkg of PACKAGES) {
       failures++;
       continue;
     }
+    checkedFiles++;
     for (const name of names) {
+      checkedNames++;
       if (!owners.has(name)) owners.set(name, []);
       owners.get(name).push(relative(ROOT, file));
     }
@@ -110,4 +135,16 @@ if (failures > 0) {
   console.error(`\ncheck-exports: ${failures} collision(s).\n`);
   process.exit(1);
 }
-console.log("check-exports: no duplicate star-exports.");
+
+// Report what was actually examined. "No collisions" across zero names means
+// the check did not run, and the only way to tell those apart is to say so.
+if (checkedNames === 0) {
+  console.error(
+    `check-exports: found no exported names at all under ${PACKAGES.join(", ")}.\n` +
+      `  Either the packages moved or ROOT is wrong. Refusing to report success.`,
+  );
+  process.exit(1);
+}
+console.log(
+  `check-exports: no duplicate star-exports (${checkedNames} names across ${checkedFiles} files).`,
+);

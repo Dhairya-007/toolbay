@@ -92,6 +92,60 @@ tools.
 
 ## Things that fail silently at runtime
 
+### A guard reported success having checked nothing
+
+`check-exports` built its root from `new URL("..", import.meta.url).pathname`.
+A file URL percent-encodes its path, so in a checkout under a directory whose
+name contains a space the root came back as `open%20source/toolbay` - a
+directory that does not exist. The barrel read was wrapped in
+`catch { continue }`, commented "no barrel, nothing to collide", so all three
+packages were skipped and the script printed
+
+    check-exports: no duplicate star-exports.
+
+and exited 0. The guard against the entry below - the one that costs the most
+to find per character of cause - could silently stop guarding, and its output
+was indistinguishable from a real pass. CI never saw it, because the runner's
+workspace path has no space in it.
+
+Proved by appending a second `toHex` to `text/lines.ts`: the check passed from
+a path containing a space and failed correctly from a space-free copy of the
+same code.
+
+`check-ascii` and `check-counts` had the same root bug and crashed with ENOENT
+instead, which is the safe way to fail.
+
+**Fix:** `fileURLToPath`, which is the documented way to turn a file URL into a
+path and decodes the escapes. `.pathname` is a URL component and only a
+filesystem path by coincidence. A missing barrel is now tested with
+`existsSync`, the only condition that legitimately means "nothing here"; any
+other read failure is reported.
+**Guard:** `tests/guards.test.mjs` runs the real scripts from a temporary
+directory whose path contains a space, and statically scans every tracked file
+for a path derived from `import.meta.url` via `.pathname`.
+**Lesson:** the scripts now print what they examined -
+`no duplicate star-exports (425 names across 49 files)` - and refuse to report
+success at zero. "Nothing found" and "nothing looked for" print identically
+otherwise, and only one of them is good news. A guard that cannot fail is worse
+than no guard, because the green line claims the check happened.
+
+### Strip-only type removal cannot transform, only erase
+
+A class written with constructor parameter properties typechecked, built, and
+then crashed every test file that imported it:
+
+    SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]:
+    TypeScript parameter property is not supported in strip-only mode
+
+Packages here are run by bare `node --experimental-strip-types`, which deletes
+type annotations and does nothing else. Parameter properties, enums, namespaces
+and import-equals all need code generated, so they are valid TypeScript that
+this project cannot run. `CLAUDE.md` noted the `.ts`-extension consequence of
+source-only packages but not this one.
+
+**Guard:** `erasableSyntaxOnly` in `tsconfig.base.json`. `tsc` now reports
+TS1294 on the offending line instead of the failure arriving as a crashed test.
+
 ### A duplicate star-export resolves to `undefined`
 
 `color.ts` and `hash.ts` both exported `toHex`. Re-exporting both through the
@@ -207,6 +261,23 @@ uses it.
 privacy page is not marketing copy; it is a specification, and an inaccurate
 one is a lie regardless of intent.
 
+### "It cannot merge or split existing PDFs" - until it could
+
+`document/pdf.ts` wrote PDFs and could not read them, and three places said so:
+the module comment ("deliberately out of scope"), a note shown under the Images
+to PDF tool, and an FAQ on its page answering "Can it merge or split existing
+PDFs?" with "No."
+
+Adding a reader made all three false in one commit. The FAQ was the one that
+mattered, because a reader would have believed it and gone elsewhere.
+
+**Lesson:** this is the third time a claim has drifted - after the privacy page
+described a `localStorage` key that no longer existed, and then claimed no
+`localStorage` at all while the theme preference used it. The rule that keeps
+working is the one from those entries: when a capability changes, grep for every
+sentence that describes the old behaviour before writing the new one. Three
+matches here, and the one in the user-visible FAQ was the least obvious.
+
 ### A fabricated number in the README
 
 The README said 1031 assertions. The real figure was 931. Nobody would have
@@ -288,6 +359,31 @@ The wait loop polled a fixed number of times and then merged if nothing had
 
 **Fix:** `scripts/ship-pr.sh` refuses to merge unless every check has
 finished and passed.
+
+### A test passed on the right exit code for the wrong reason
+
+A fixture for the guard tests wrote a barrel containing
+`export * from "./hash"` - without the `.ts` extension this project uses. The
+script reported two missing files and exited 1, and the assertion
+"check-exports finds a collision" passed on that exit code, while nothing about
+a collision had happened. It only surfaced because a second assertion checked
+the output actually named `toHex`.
+
+**Lesson:** an exit code cannot distinguish a right answer from a wrong one
+that happens to fail the same way. Where a test asserts that something was
+rejected, assert on *why* - the message, the named symbol - not only that it
+was.
+
+### A static scan matched itself
+
+The scan added to catch `import.meta.url).pathname` anywhere in the repository
+flagged the test file that contains it, because the pattern is written there as
+a string in order to be searched for.
+
+Excluded by path with a comment, rather than by obfuscating the pattern - a
+check nobody can read is its own problem. The scan also asserts it found more
+than fifty files to look at, since a scan that silently matches nothing is the
+failure being guarded against two entries above.
 
 ### Wrote a count by measuring it, and it was still wrong
 

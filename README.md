@@ -6,7 +6,7 @@
 
 **Image, video, maths and developer tools that never upload your files.**
 
-83 tools that run entirely on your own machine — in a browser tab, or as a
+89 tools that run entirely on your own machine — in a browser tab, or as a
 desktop app. No server, no account, no watermark, no file size limit.
 
 [![CI](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml/badge.svg)](https://github.com/Dhairya-007/toolbay/actions/workflows/ci.yml)
@@ -40,7 +40,7 @@ That is the whole idea. Everything below is detail.
 
 ## The tools
 
-All 83 of them, in eight segments. Everything here runs on your own machine.
+All 89 of them, in eight segments. Everything here runs on your own machine.
 
 <table>
 <tr><td valign="top" width="25%">
@@ -147,9 +147,15 @@ All 83 of them, in eight segments. Everything here runs on your own machine.
 - Audio Converter
 - Audio Trimmer
 
-**Document** — 1
+**Document** — 7
 
 - Images to PDF
+- PDF Merger
+- PDF Splitter
+- PDF Page Selector
+- PDF Page Remover
+- PDF Rotator
+- PDF Inspector
 
 **Data** — 4
 
@@ -209,9 +215,9 @@ npm run dev          # http://localhost:5173
 ```
 
 ```bash
-npm test             # 1,639 assertions, no test framework needed
+npm test             # 1,869 assertions, no test framework needed
 npm run typecheck
-npm run build        # builds + prerenders all 96 routes
+npm run build        # builds + prerenders all 102 routes
 npm run check        # the four guards below
 ```
 
@@ -239,7 +245,7 @@ npm run desktop:build    # produces .dmg / .exe / .AppImage
 
 ```
 packages/toolkit     The tool contract, registry, SEO records, structured data
-packages/engines     The 83 tools. Pure functions: bytes in, bytes out
+packages/engines     The 89 tools. Pure functions: bytes in, bytes out
 packages/agent       Routing, the offline planner, the Claude planner, execution
 apps/web             The site. Vite + React, prerendered to static HTML
 apps/desktop         Tauri 2 shell — the same web build plus filesystem access

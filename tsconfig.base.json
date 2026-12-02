@@ -20,6 +20,17 @@
     // src, and bare `node --experimental-strip-types` runs them for tests. That
     // means no emit, which lets relative imports keep their .ts extensions.
     "allowImportingTsExtensions": true,
-    "noEmit": true
+    "noEmit": true,
+    // Strip-only type removal erases types; it cannot *transform* code. So
+    // enums, namespaces, parameter properties and import-equals are all valid
+    // TypeScript that Node refuses to run:
+    //
+    //   SyntaxError [ERR_UNSUPPORTED_TYPESCRIPT_SYNTAX]:
+    //   TypeScript parameter property is not supported in strip-only mode
+    //
+    // Without this flag the typechecker is happy and the failure arrives as a
+    // crashed test file, which says nothing about the cause. With it, tsc
+    // rejects the syntax at the line that used it.
+    "erasableSyntaxOnly": true
   }
 }

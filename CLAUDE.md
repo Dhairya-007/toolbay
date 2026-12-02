@@ -2,7 +2,7 @@
 
 ## What this is
 
-83 tools in eight segments - image, video, audio, document, developer, text,
+89 tools in eight segments - image, video, audio, document, developer, text,
 data and maths - that run entirely on the user's device. A static
 site (Vite + React, prerendered) and a Tauri desktop app share one engine layer.
 There is no backend. There is no database. There is nothing to deploy but files.
@@ -61,7 +61,7 @@ CSP, re-read this list and the `privacy-auditor` agent in `.claude/agents/`.
 
 ```
 packages/toolkit   Tool contract, registry, brand, SEO records, structured data
-packages/engines   The 83 tools. Pure: bytes in, bytes out
+packages/engines   The 89 tools. Pure: bytes in, bytes out
 packages/agent     Routing, offline planner, Claude planner, plan execution
 apps/web           Vite + React, prerendered to static HTML at build time
 apps/desktop       Tauri 2 shell over the same web build
@@ -76,9 +76,9 @@ step to a package.
 
 ```bash
 npm run dev        # dev server
-npm test           # 1,639 assertions, no framework
+npm test           # 1,869 assertions, no framework
 npm run typecheck
-npm run build      # build + prerender 96 routes
+npm run build      # build + prerender 102 routes
 ```
 
 Run `npm test` and `npm run typecheck` before reporting work done.

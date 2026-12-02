@@ -8,6 +8,7 @@ import { dataTools } from "./data/tools.ts";
 import { moreTextTools } from "./text/tools2.ts";
 import { audioTools } from "./audio/tools.ts";
 import { documentTools } from "./document/tools.ts";
+import { pdfTools } from "./document/pdf-tools.ts";
 import { moreMathTools } from "./math/tools2.ts";
 import { effectTools } from "./image/effects.ts";
 import { cipherTools } from "./text/tools3.ts";
@@ -23,6 +24,7 @@ export const ALL_TOOLS: Tool[] = [
   ...moreTextTools,
   ...audioTools,
   ...documentTools,
+  ...pdfTools,
   ...moreMathTools,
   ...effectTools,
   ...cipherTools,
@@ -54,6 +56,11 @@ export * from "./data/tools.ts";
 export * from "./text/tools2.ts";
 export * from "./audio/tools.ts";
 export * from "./document/tools.ts";
+export * from "./document/pdf-tools.ts";
+export * from "./document/pdf-lex.ts";
+export * from "./document/pdf-read.ts";
+export * from "./document/pdf-write.ts";
+export * from "./document/page-spec.ts";
 export * from "./math/tools2.ts";
 export * from "./image/effects.ts";
 export * from "./text/tools3.ts";

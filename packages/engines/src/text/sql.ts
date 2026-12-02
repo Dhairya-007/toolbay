@@ -290,7 +290,11 @@ export function formatSql(sql: string, options: SqlFormatOptions = {}): string {
         append(",", false);
         // Only at clause level. Breaking inside a function call turns
         // `coalesce(a, b)` into three lines for no benefit.
-        if (breakLists && depth === 0) startLine(clauseDepth + 1);
+        //
+        // One level in, which puts a continued select list at the same indent
+        // as a continued WHERE clause - the convention every SQL style guide
+        // uses. Two levels looked arbitrary at indent 4.
+        if (breakLists && depth === 0) startLine(clauseDepth);
         continue;
       }
       if (t.text === ";") {

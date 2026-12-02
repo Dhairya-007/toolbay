@@ -201,7 +201,14 @@ export const csvMerge: Tool = {
 
     const decoder = new TextDecoder();
     const parsed = input.files.map((f) => {
-      const rows = parseCsv(decoder.decode(f.bytes), { delimiter, hasHeader: true });
+      // parseCsv reports "No rows found" with no idea which file it read.
+      // Across a hundred inputs that is not a usable error.
+      let rows: string[][];
+      try {
+        rows = parseCsv(decoder.decode(f.bytes), { delimiter, hasHeader: true });
+      } catch (e) {
+        throw new Error(`${f.name}: ${e instanceof Error ? e.message : String(e)}`);
+      }
       if (rows.length === 0) throw new Error(`${f.name} is empty.`);
       const header = rows[0]!.map((h) => h.trim());
       if (header.length === 0 || header.every((h) => h === "")) {
@@ -244,17 +251,14 @@ export const csvMerge: Tool = {
     }
 
     const out: string[][] = [[...columns, ...(addSource ? ["_source"] : [])]];
-    let skipped = 0;
 
     parsed.forEach((p, fileIndex) => {
       ctx.onProgress?.(fileIndex / parsed.length, p.name);
       // Index by name once per file rather than per row.
       const at = columns.map((c) => p.header.indexOf(c));
+      // Blank rows are already dropped by parseCsv, so there is nothing to
+      // filter here.
       for (const row of p.body) {
-        if (row.every((cell) => cell.trim() === "")) {
-          skipped++;
-          continue;
-        }
         const mapped = at.map((i) => (i < 0 ? "" : (row[i] ?? "")));
         out.push([...mapped, ...(addSource ? [p.name] : [])]);
       }
@@ -279,9 +283,6 @@ export const csvMerge: Tool = {
           `${partial.length} column${partial.length === 1 ? " is" : "s are"} absent from some files and left blank there: ${partial.join(", ")}.`,
         );
       }
-    }
-    if (skipped > 0) {
-      notes.push(`Skipped ${skipped} blank row${skipped === 1 ? "" : "s"}.`);
     }
 
     return {

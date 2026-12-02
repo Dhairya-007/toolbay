@@ -148,11 +148,14 @@ function parseBlock(c: Cursor, indent: number): unknown {
  * The index of the `:` that separates a key from its value, or -1.
  *
  * Has to skip colons inside quotes and inside flow collections, so
- * `{a: 1}: x` and `"http://x": y` both split in the right place. A colon only
- * ends a key when followed by whitespace or end of line, which is what keeps
- * `image: redis:7` from splitting at the wrong one.
+ * `{a: 1}: x` and `"http://x": y` both split in the right place.
+ *
+ * In block context a colon only ends a key when whitespace or end of line
+ * follows, which is what keeps `image: redis:7` from splitting at the wrong
+ * one. Inside a flow mapping that rule does not apply: JSON is valid YAML, and
+ * `{"a":1}` has no space after its colon.
  */
-function findKeySplit(content: string): number {
+function findKeySplit(content: string, requireSpace = true): number {
   let quote: string | null = null;
   let depth = 0;
 
@@ -170,6 +173,7 @@ function findKeySplit(content: string): number {
     if (ch === "[" || ch === "{") depth++;
     else if (ch === "]" || ch === "}") depth--;
     else if (ch === ":" && depth === 0) {
+      if (!requireSpace) return i;
       const next = content[i + 1];
       if (next === undefined || next === " " || next === "\t") return i;
     }
@@ -221,9 +225,20 @@ function parseMapping(c: Cursor, indent: number): Record<string, unknown> {
     out[key] = rest === "" ? parseNested(c, indent) : parseInlineOrBlock(c, rest, indent, c.at);
   }
 
-  // Returned as an ordinary object so JSON.stringify and the rest of the
-  // codebase see a normal value; the null prototype was only for the build.
-  return Object.assign({}, out);
+  // Copied with defineProperty rather than Object.assign or a spread. Both of
+  // those *assign*, and assigning to `__proto__` invokes the setter and
+  // replaces the object's prototype instead of creating a key - so a document
+  // with a `__proto__` key silently lost it.
+  const result: Record<string, unknown> = {};
+  for (const key of Object.keys(out)) {
+    Object.defineProperty(result, key, {
+      value: out[key],
+      enumerable: true,
+      writable: true,
+      configurable: true,
+    });
+  }
+  return result;
 }
 
 function parseSequence(c: Cursor, indent: number): unknown[] {
@@ -488,7 +503,7 @@ function parseFlow(t: string, line: number): unknown {
   const out: Record<string, unknown> = {};
   for (const item of items) {
     if (item.trim() === "") continue;
-    const split = findKeySplit(item.trim());
+    const split = findKeySplit(item.trim(), false);
     if (split < 0) {
       throw new YamlError(`expected "key: value" inside { }, found: ${item.trim()}`, line);
     }

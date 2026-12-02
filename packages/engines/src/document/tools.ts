@@ -68,7 +68,7 @@ export const imagesToPdfTool: Tool = {
       summary: `Built a ${pages.length}-page PDF (${humanBytes(pdf.byteLength)}).`,
       notes: [
         "Pages follow the order the files are listed in - drag them into order before running if it matters.",
-        "Images are embedded as JPEG. This tool writes PDFs; it does not read them, so it cannot merge or split an existing document.",
+        "Images are embedded as JPEG. To combine, split, reorder or rotate PDFs that already exist, use the PDF merger, splitter, page selector or rotator.",
       ],
     };
   },

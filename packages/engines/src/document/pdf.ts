@@ -6,8 +6,10 @@
  * embedded verbatim with the DCTDecode filter, so no re-encoding is needed and
  * no compression library is involved.
  *
- * This only writes. Merging or splitting existing PDFs needs a parser, which
- * is a much larger job and deliberately out of scope.
+ * This module only writes. Reading an existing PDF - which merging, splitting,
+ * reordering and rotating all need - lives in pdf-lex.ts, pdf-read.ts and
+ * pdf-write.ts, because locating objects through a cross-reference table is a
+ * different problem from emitting them.
  */
 
 export interface PdfImage {

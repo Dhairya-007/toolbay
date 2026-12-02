@@ -67,6 +67,10 @@ function fixturePackage(dir, pkg, files) {
     .filter(Boolean);
 
   const offenders = tracked.filter((f) => {
+    // This file states the pattern as a string in order to search for it, so
+    // it matches itself. Excluded by path rather than by obfuscating the
+    // pattern, which would make the check harder to read than the bug.
+    if (f === "tests/guards.test.mjs") return false;
     let text;
     try {
       text = readFileSync(join(ROOT, f), "utf8");

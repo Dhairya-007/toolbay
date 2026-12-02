@@ -17,8 +17,17 @@
  */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
 
-const ROOT = new URL("..", import.meta.url).pathname;
+/**
+ * Resolved with `fileURLToPath`, not `new URL(...).pathname`.
+ *
+ * A file URL percent-encodes its path, so for a checkout under a directory
+ * whose name contains a space, `.pathname` yields `open%20source/toolbay` -
+ * a directory that does not exist. Every path built from it fails to resolve,
+ * and a guard that cannot read the repository is not guarding it.
+ */
+const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const SEARCH = ["apps/web/src", "packages"];
 const SKIP = /(^|\/)(node_modules|dist|dist-ssr|target|\.vite)(\/|$)/;
 

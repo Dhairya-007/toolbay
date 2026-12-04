@@ -14,6 +14,7 @@
  * Not supported, and reported as an error naming the construct: anchors (`&x`),
  * aliases (`*x`), merge keys (`<<`), explicit tags (`!!str`), explicit keys
  * (`? `), and more than one document in a file.
+
  *
  * Booleans follow the YAML 1.2 core schema, so only `true` and `false` are
  * boolean. `yes`, `no`, `on` and `off` stay strings. That is deliberate: the
@@ -275,13 +276,27 @@ function parseSequence(c: Cursor, indent: number): unknown[] {
     const inner = indent + (content.length - content.slice(1).trimStart().length);
     if (findKeySplit(rest) >= 0) {
       // Re-read this line as a mapping by rewinding to it with the deeper
-      // indent. Cheaper and less error-prone than parsing it twice by hand.
-      c.at--;
-      const saved = c.raw[c.at]!;
-      c.raw[c.at] = " ".repeat(inner) + rest;
-      const value = parseMapping(c, inner);
-      c.raw[c.at - 1] = saved;
-      out.push(value);
+      // indent, which is cheaper than parsing the pair by hand and then
+      // continuing.
+      //
+      // The rewrite is undone in a `finally`, at the index it was made. An
+      // earlier version read `saved` at `c.at` and restored it at `c.at - 1`
+      // *after* parseMapping had advanced the cursor, so the saved line landed
+      // on whichever line the mapping happened to end on. Parsing
+      // `svc:\n  - n: a\n    p: 1\n    q: 2\n  - n: b\n    p: 3`
+      // left four of its seven lines holding the wrong text. The output was
+      // still correct, because every corrupted line had already been consumed -
+      // which is exactly why it would have gone unnoticed until something read
+      // a line twice, or until an error message quoted one.
+      const itemLine = c.at - 1;
+      const saved = c.raw[itemLine]!;
+      c.raw[itemLine] = " ".repeat(inner) + rest;
+      try {
+        c.at = itemLine;
+        out.push(parseMapping(c, inner));
+      } finally {
+        c.raw[itemLine] = saved;
+      }
       continue;
     }
 

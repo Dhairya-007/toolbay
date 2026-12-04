@@ -14,6 +14,12 @@
  * Not supported, and reported as an error naming the construct: anchors (`&x`),
  * aliases (`*x`), merge keys (`<<`), explicit tags (`!!str`), explicit keys
  * (`? `), and more than one document in a file.
+ *
+ * Also unsupported, and reported as an indentation error rather than by name:
+ * a sequence nested directly under a dash (`- - 1`). Writing the inner list on
+ * its own indented lines works; the compact form does not. Configuration files
+ * do not use it, and recognising it properly means tracking a second
+ * indentation origin per line.
 
  *
  * Booleans follow the YAML 1.2 core schema, so only `true` and `false` are
@@ -584,7 +590,7 @@ function splitFlow(t: string, line: number): string[] {
  * or a value of `no` as a boolean, after a round trip through another parser.
  */
 const NEEDS_QUOTES =
-  /^$|^[\s]|[\s]$|^[-?:,[\]{}#&*!|>'"%@`]|: |[\n\t]|^(?:true|false|null|True|False|Null|TRUE|FALSE|NULL|~|yes|no|on|off|Yes|No|On|Off|YES|NO|ON|OFF)$/;
+  /^$|^[\s]|[\s]$|^[-?:,[\]{}#&*!|>'"%@`]|: |[\n\t]|^(?:true|false|null|True|False|Null|TRUE|FALSE|NULL|~|yes|no|on|off|Yes|No|On|Off|YES|NO|ON|OFF)$|^-?\.(?:inf|Inf|INF|nan|NaN|NAN)$/;
 
 function quoteScalar(text: string): string {
   if (NEEDS_QUOTES.test(text) || DEC.test(text) || HEX.test(text) || OCT.test(text)) {

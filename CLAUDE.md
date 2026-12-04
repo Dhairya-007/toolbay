@@ -76,7 +76,7 @@ step to a package.
 
 ```bash
 npm run dev        # dev server
-npm test           # 2,180 assertions, no framework
+npm test           # 2,191 assertions, no framework
 npm run typecheck
 npm run build      # build + prerender 113 routes
 ```

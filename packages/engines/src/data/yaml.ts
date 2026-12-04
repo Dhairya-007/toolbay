@@ -15,6 +15,13 @@
  * aliases (`*x`), merge keys (`<<`), explicit tags (`!!str`), explicit keys
  * (`? `), and more than one document in a file.
  *
+ * Also unsupported, and reported as an indentation error rather than by name:
+ * a sequence nested directly under a dash (`- - 1`). Writing the inner list on
+ * its own indented lines works; the compact form does not. Configuration files
+ * do not use it, and recognising it properly means tracking a second
+ * indentation origin per line.
+
+ *
  * Booleans follow the YAML 1.2 core schema, so only `true` and `false` are
  * boolean. `yes`, `no`, `on` and `off` stay strings. That is deliberate: the
  * 1.1 behaviour is the reason a country code of `NO` becomes `false` and a
@@ -275,13 +282,27 @@ function parseSequence(c: Cursor, indent: number): unknown[] {
     const inner = indent + (content.length - content.slice(1).trimStart().length);
     if (findKeySplit(rest) >= 0) {
       // Re-read this line as a mapping by rewinding to it with the deeper
-      // indent. Cheaper and less error-prone than parsing it twice by hand.
-      c.at--;
-      const saved = c.raw[c.at]!;
-      c.raw[c.at] = " ".repeat(inner) + rest;
-      const value = parseMapping(c, inner);
-      c.raw[c.at - 1] = saved;
-      out.push(value);
+      // indent, which is cheaper than parsing the pair by hand and then
+      // continuing.
+      //
+      // The rewrite is undone in a `finally`, at the index it was made. An
+      // earlier version read `saved` at `c.at` and restored it at `c.at - 1`
+      // *after* parseMapping had advanced the cursor, so the saved line landed
+      // on whichever line the mapping happened to end on. Parsing
+      // `svc:\n  - n: a\n    p: 1\n    q: 2\n  - n: b\n    p: 3`
+      // left four of its seven lines holding the wrong text. The output was
+      // still correct, because every corrupted line had already been consumed -
+      // which is exactly why it would have gone unnoticed until something read
+      // a line twice, or until an error message quoted one.
+      const itemLine = c.at - 1;
+      const saved = c.raw[itemLine]!;
+      c.raw[itemLine] = " ".repeat(inner) + rest;
+      try {
+        c.at = itemLine;
+        out.push(parseMapping(c, inner));
+      } finally {
+        c.raw[itemLine] = saved;
+      }
       continue;
     }
 
@@ -569,7 +590,7 @@ function splitFlow(t: string, line: number): string[] {
  * or a value of `no` as a boolean, after a round trip through another parser.
  */
 const NEEDS_QUOTES =
-  /^$|^[\s]|[\s]$|^[-?:,[\]{}#&*!|>'"%@`]|: |[\n\t]|^(?:true|false|null|True|False|Null|TRUE|FALSE|NULL|~|yes|no|on|off|Yes|No|On|Off|YES|NO|ON|OFF)$/;
+  /^$|^[\s]|[\s]$|^[-?:,[\]{}#&*!|>'"%@`]|: |[\n\t]|^(?:true|false|null|True|False|Null|TRUE|FALSE|NULL|~|yes|no|on|off|Yes|No|On|Off|YES|NO|ON|OFF)$|^-?\.(?:inf|Inf|INF|nan|NaN|NAN)$/;
 
 function quoteScalar(text: string): string {
   if (NEEDS_QUOTES.test(text) || DEC.test(text) || HEX.test(text) || OCT.test(text)) {

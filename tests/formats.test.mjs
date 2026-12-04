@@ -115,6 +115,27 @@ const detail = (r, label) => r.values.find((v) => v.label === label)?.detail ?? 
     chk(`yaml round trips ${j(value).slice(0, 40)}`, j(E.parseYaml(E.toYaml(value))) === j(value));
   }
 
+  // The sequence parser rewrites a `- key: value` line in place to re-read it
+  // as a mapping. It used to restore the original at the wrong index, after
+  // the cursor had moved, leaving four of seven lines holding the wrong text.
+  {
+    const src = "svc:\n  - n: a\n    p: 1\n    q: 2\n  - n: b\n    p: 3\n";
+    chk("list of multi-key maps parses", j(E.parseYaml(src)) === j({ svc: [{ n: "a", p: 1, q: 2 }, { n: "b", p: 3 }] }));
+    // Parsing twice must give the same answer. It would not if the first pass
+    // had corrupted shared state, and it is the cheapest way to assert that.
+    chk("parsing is repeatable", j(E.parseYaml(src)) === j(E.parseYaml(src)));
+  }
+
+  // A string that reads back as a float literal has to be quoted, or the round
+  // trip turns it into Infinity and then, through JSON, into null.
+  for (const special of [".inf", "-.inf", ".nan", ".INF", ".NaN", ".Inf"]) {
+    chk(`yaml quotes the string "${special}"`, j(E.parseYaml(E.toYaml({ k: special }))) === j({ k: special }),
+      E.toYaml({ k: special }));
+  }
+  chk("yaml does not over-quote a word starting with a dot", E.toYaml({ k: ".information" }) === "k: .information\n");
+  chk("yaml does not over-quote inf without a dot", E.toYaml({ k: "inf" }) === "k: inf\n");
+  chk("yaml still writes a real infinity bare", E.toYaml({ k: Number.POSITIVE_INFINITY }) === "k: .inf\n");
+
   let circular = {};
   circular.self = circular;
   let threw = "";
